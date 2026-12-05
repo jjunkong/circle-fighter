@@ -341,9 +341,9 @@ function ai(p,dt){const e=G.pl[1-p.i],L=DF[lvl],w=WP[p.w];p.fcd-=dt;p.aiT-=dt;
     p.inp.fire={a:Math.atan2(ty-p.y,tx-p.x)+(rand()-.5)*2*L.err,d:Math.hypot(tx-p.x,ty-p.y)};p.fcd=L.fcd*(.6+rand()*.8)}}
 
 /* ---------- input ---------- */
-const cv=$('#cv'),ctx=cv.getContext('2d');let dpr=1,sw=0,sh=0,S=1,OX=0,OY=0;const TOPH=46,BR=56;
+const cv=$('#cv'),ctx=cv.getContext('2d');let dpr=1,sw=0,sh=0,S=1,OX=0,OY=0;const TOPH=46,BR=44;
 const LS={id:null,bx:0,by:0,vx:0,vy:0},RS={id:null,bx:0,by:0,vx:0,vy:0};
-function homes(){LS.hx=sw*.22;RS.hx=sw*.78;LS.hy=RS.hy=sh-110-(parseFloat(getComputedStyle(document.body).paddingBottom)||0);for(const k of[LS,RS])if(k.id===null){k.bx=k.hx;k.by=k.hy}}
+function homes(){LS.hx=BR+24;RS.hx=sw-BR-24;LS.hy=RS.hy=sh-BR-34;for(const k of[LS,RS])if(k.id===null){k.bx=k.hx;k.by=k.hy}}
 function resize(){dpr=Math.min(2,devicePixelRatio||1);sw=innerWidth;sh=innerHeight;cv.width=sw*dpr;cv.height=sh*dpr;S=Math.min(sw/W,(sh-TOPH)/H);OX=(sw-W*S)/2;OY=TOPH;homes()}
 addEventListener('resize',resize);
 let gi={mx:0,my:0,fa:0,fd:0,fs:0,ss:0};
