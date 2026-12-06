@@ -669,16 +669,16 @@ function parsePeers(raw){let a=raw&&raw.peers?raw.peers:raw;a=Array.isArray(a)?a
 const esc=v=>String(v).replace(/[<>&"']/g,'');
 function cfgName(c){c=c||hostCfg;return c.cap===4?(c.tm?'4인 2대2':'4인 개인전'):c.cap+'인'}
 $('#b2').onclick=async()=>{show('lobby');role=null;pres={};$('#lstat').textContent='';$('#hopts').hidden=true;$('#host').hidden=false;$('#host').disabled=false;
-  peerMode=!(window.claude&&window.claude.use);$('#pjoin').hidden=!peerMode;$('#roomsh').hidden=$('#rooms').hidden=peerMode;
+  peerMode=!(window.claude&&window.claude.use);$('#pjoin').hidden=false;$('#roomsh').hidden=$('#rooms').hidden=peerMode;
   if(peerMode){$('#lnote').textContent='방장이 방 만들기를 누르면 4자리 코드가 나와요. 친구들은 그 코드를 입력하고 입장하세요. 최대 4명까지 할 수 있어요.';return}
-  $('#lnote').textContent='방장이 방을 만들고, 친구들은 아래 목록에서 그 방을 누르세요. 최대 4명까지 할 수 있어요.';
+  $('#lnote').textContent='방장이 방 만들기를 누르면 4자리 코드가 나와요. 친구들은 코드를 입력하거나 아래 목록에서 방을 누르세요. 최대 4명까지 할 수 있어요.';
   if(!roomTried){roomTried=true;$('#rooms').innerHTML='<div class="empty">연결하는 중…</div>';try{room=await (window.claude&&window.claude.use?window.claude.use('room'):null)}catch(_){room=null}
     if(room){room.onPeers(r=>{peers=parsePeers(r);onPeers()})}}
   if(!room){$('#rooms').innerHTML='<div class="empty">이 화면에서는 멀티플레이 연결을 쓸 수 없어요.</div>';$('#host').disabled=true;return}
   setPres({role:'idle'});onPeers()};
 $('#host').onclick=()=>{$('#hopts').hidden=false;$('#host').hidden=true};
 $$('[data-cap]').forEach(b=>b.onclick=()=>{hostCfg={cap:+b.dataset.cap,tm:b.dataset.tm==='1'};$('#hopts').hidden=true;if(peerMode)hostPeer();else hostRoom()});
-function hostRoom(){role='host';hostMid=1;inS={};missT={};setPres({role:'host',nm:'방 '+myId.slice(0,4).toUpperCase(),cap:hostCfg.cap,tm:hostCfg.tm,mem:[],stage:'wait',mid:hostMid,pick:null,snap:null,want:null});lobbyStat()}
+function hostRoom(){role='host';hostMid=1;inS={};missT={};if(!peerMode)pres.code=String(Math.floor(1000+rand()*9000));setPres({role:'host',nm:'방 '+(pres.code||myId.slice(0,4).toUpperCase()),cap:hostCfg.cap,tm:hostCfg.tm,mem:[],stage:'wait',mid:hostMid,pick:null,snap:null,want:null});lobbyStat()}
 function lobbyStat(){if(role==='host')$('#lstat').textContent=(pres.code?'방 코드: '+pres.code+' · ':'')+cfgName()+' · '+(1+(pres.mem||[]).length)+'/'+hostCfg.cap+'명 입장'+((pres.mem||[]).length<hostCfg.cap-1?' · 기다리는 중…':'')}
 $('#lback').onclick=leaveRoom;
 function peerRoom(){let peer=null,cb=()=>{};const conns=new Map(),data=new Map(),emit=()=>cb([...data.values()]);
@@ -691,7 +691,9 @@ function noPeer(){if(typeof Peer==='undefined'){$('#lstat').textContent='연결 
 function hostPeer(){if(noPeer()){$('#host').hidden=false;return}if(room)room.close();const code=String(Math.floor(1000+rand()*9000));room=peerRoom();room.onPeers(r=>{peers=parsePeers(r);onPeers()});$('#lstat').textContent='방을 여는 중…';
   room.host(code,()=>{pres={};hostRoom();setPres({code});lobbyStat()},
     e=>{if(e&&e.type==='unavailable-id'){hostPeer();return}if(role==='host'&&scr!=='lobby')return;$('#lstat').textContent='연결 오류가 났어요. 다시 시도해 주세요.';$('#host').hidden=false},hostCfg.cap-1)}
-$('#join').onclick=()=>{const code=$('#code').value.trim();if(!/^\d{4}$/.test(code)){$('#lstat').textContent='4자리 숫자를 입력해 주세요';return}if(noPeer())return;
+$('#join').onclick=()=>{const code=$('#code').value.trim();if(!/^\d{4}$/.test(code)){$('#lstat').textContent='4자리 숫자를 입력해 주세요';return}
+  if(!peerMode){if(!room)return;const h=peers.find(x=>x.role==='host'&&String(x.code)===code);if(!h){$('#lstat').textContent='그 코드의 방을 찾을 수 없어요';return}joinRoom(h.gid);return}
+  if(noPeer())return;
   if(room)room.close();room=peerRoom();room.onPeers(r=>{peers=parsePeers(r);onPeers()});role='guest';missT={};pres={role:'guest',want:null};$('#lstat').textContent='연결하는 중…';$('#host').hidden=true;$('#hopts').hidden=true;
   room.join(code,e=>{if(scr!=='lobby')return;$('#lstat').textContent=e&&e.type==='peer-unavailable'?'그 코드의 방을 찾을 수 없어요':'연결 오류가 났어요. 다시 시도해 주세요.';role=null;$('#host').hidden=false})};
 function leaveRoom(){role=null;G=null;setPres({role:'idle',mem:[],want:null,pick:null,snap:null,stage:null,inp:null});if(peerMode&&room){room.close();room=null}show('menu')}
