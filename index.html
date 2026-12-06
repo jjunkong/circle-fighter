@@ -213,8 +213,8 @@ let OBS=MAPS[0].o,TH=MAPS[0];
 function setMap(i){TH=MAPS[i]||MAPS[0];OBS=TH.o}
 const symC=l=>l.flatMap(c=>[c,[W-c[0],H-c[1],c[2]]]);
 Object.assign(MAPS[0],{fog:1,hz:'안개'});Object.assign(MAPS[1],{storm:1,hz:'모래폭풍'});
-Object.assign(MAPS[2],{hz:'덤불',bush:symC([[90,560,26],[118,578,26],[92,598,24],[300,330,24],[328,342,24],[272,344,24],[470,700,26],[500,690,24],[485,725,24]])});
-Object.assign(MAPS[3],{ice:1,hz:'빙판'});Object.assign(MAPS[4],{hz:'용암',lava:symC([[165,255,34],[455,195,26],[90,490,26],[300,600,30]])});
+Object.assign(MAPS[2],{hz:'덤불',bush:symC([[145,315,26],[172,328,24],[150,343,22],[300,300,26],[328,312,22],[274,314,22],[470,330,26],[498,345,22],[475,358,22],[40,350,24],[62,372,22],[210,450,24],[236,462,22],[214,478,20],[560,600,24],[540,624,22]])});
+Object.assign(MAPS[3],{ice:1,hz:'빙판'});Object.assign(MAPS[4],{hz:'용암',lava:symC([[185,250,48],[235,265,40],[205,215,34],[430,215,42],[475,245,36],[400,250,30]])});
 const FL=95;
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let FXID=0;
@@ -445,8 +445,9 @@ function drawArena(){const dn=flip?-1:1;
   ctx.strokeStyle='rgba(255,255,255,.12)';ctx.lineWidth=3;ctx.setLineDash([14,12]);ctx.beginPath();ctx.moveTo(0,H/2);ctx.lineTo(W,H/2);ctx.stroke();ctx.setLineDash([]);
   ctx.beginPath();ctx.arc(W/2,H/2,70,0,TAU);ctx.stroke();
   if(TH.ice){for(const g of[[140,150,90],[460,330,110],[150,560,100],[450,800,90],[300,470,70]]){const gr=ctx.createRadialGradient(g[0],g[1],0,g[0],g[1],g[2]);gr.addColorStop(0,'rgba(255,255,255,.22)');gr.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=gr;ctx.beginPath();ctx.ellipse(g[0],g[1],g[2],g[2]*.55,-.4,0,TAU);ctx.fill()}}
-  if(TH.lava){const t=performance.now()/1000;for(const c of TH.lava){const g=ctx.createRadialGradient(c[0],c[1],2,c[0],c[1],c[2]+10);g.addColorStop(0,'#ffe27a');g.addColorStop(.45,'#ff7a1f');g.addColorStop(.85,'#c2260f');g.addColorStop(1,'rgba(120,20,10,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(c[0],c[1],c[2]+10,0,TAU);ctx.fill();
-    ctx.strokeStyle='#3a0f08';ctx.lineWidth=3;ctx.beginPath();ctx.arc(c[0],c[1],c[2],0,TAU);ctx.stroke();for(let i=0;i<3;i++){const ph=(t*.8+i/3+c[0]*.01)%1,an=i*2.1+c[1];ctx.fillStyle=`rgba(255,240,170,${.8*(1-ph)})`;ctx.beginPath();ctx.arc(c[0]+Math.cos(an)*c[2]*.45,c[1]+Math.sin(an)*c[2]*.45,2+ph*5,0,TAU);ctx.fill()}}}
+  if(TH.lava){const t=performance.now()/1000,L=TH.lava;ctx.fillStyle='#2a0b06';for(const c of L){ctx.beginPath();ctx.arc(c[0],c[1],c[2]+7,0,TAU);ctx.fill()}ctx.fillStyle='#d4381a';for(const c of L){ctx.beginPath();ctx.arc(c[0],c[1],c[2],0,TAU);ctx.fill()}
+    for(const c of L){const g=ctx.createRadialGradient(c[0],c[1],0,c[0],c[1],c[2]*.9);g.addColorStop(0,'rgba(255,230,120,.9)');g.addColorStop(.6,'rgba(255,140,40,.55)');g.addColorStop(1,'rgba(255,90,30,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(c[0],c[1],c[2]*.9,0,TAU);ctx.fill()}
+    for(const c of L)for(let i=0;i<2;i++){const ph=(t*.7+i/2+c[0]*.013)%1,an=i*2.6+c[1]*.05;ctx.fillStyle=`rgba(255,240,170,${.85*(1-ph)})`;ctx.beginPath();ctx.arc(c[0]+Math.cos(an)*c[2]*.5,c[1]+Math.sin(an)*c[2]*.5,2+ph*6,0,TAU);ctx.fill()}}
   for(const o of OBS){ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(o[0]+4,o[1]+dn*12,o[2],o[3]);ctx.fillStyle=TH.side;ctx.fillRect(o[0],o[1]+dn*7,o[2],o[3]);ctx.fillStyle=TH.top;ctx.fillRect(o[0],o[1],o[2],o[3]);ctx.fillStyle='rgba(255,255,255,.25)';ctx.fillRect(o[0],dn>0?o[1]:o[1]+o[3]-4,o[2],4)}
   ctx.strokeStyle=TH.edge;ctx.lineWidth=8;ctx.strokeRect(4,4,W-8,H-8)}
 const HOLD={shield:[R+3,0],cannon:[R-6,0],axe:[R*.5,0],flame:[R*.4,R*.5]};
