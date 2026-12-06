@@ -292,7 +292,7 @@ function rangeOf(p){const w=WP[p.w];return w.id==='kunai'?(p.km?380:62):w.rg}
 function fire(p,a,dd){const w=WP[p.w];if(p.dead||p.am<1||p.atkCd>0||p.dash>0||p.spin>0||p.flame>0||p.burst.length||p.jump||p.stun>0||p.drN>0)return;
   p.am--;p.atkCd=.35;p.rlD=.6;p.face=a;p.aimT=.6;p.rev=Math.max(p.rev,1);const c=Math.cos(a),s=Math.sin(a);
   switch(w.id){
-  case'shield':proj(p,'shield',a,720,480,560,9);break;
+  case'shield':proj(p,'shield',a,720,480,560,14);break;
   case'kunai':if(p.km===0)arc(p,a,62,PI/3,()=>900);else proj(p,'kunai',a,700,380,650,8);break;
   case'shuri':for(const da of[-.21,0,.21])proj(p,'shuri',a+da,620,300,380,9);break;
   case'boom':proj(p,'boom',a,520,340,600,7).bm=1;break;
