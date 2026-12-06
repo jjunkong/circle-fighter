@@ -444,7 +444,7 @@ function drawArena(){const dn=flip?-1:1;
   ctx.fillStyle=me===0?'rgba(255,59,78,.08)':'rgba(47,123,255,.10)';ctx.fillRect(0,0,W,H/2);
   ctx.strokeStyle='rgba(255,255,255,.12)';ctx.lineWidth=3;ctx.setLineDash([14,12]);ctx.beginPath();ctx.moveTo(0,H/2);ctx.lineTo(W,H/2);ctx.stroke();ctx.setLineDash([]);
   ctx.beginPath();ctx.arc(W/2,H/2,70,0,TAU);ctx.stroke();
-  if(TH.ice){ctx.strokeStyle='rgba(255,255,255,.28)';ctx.lineWidth=3;for(let i=-H;i<W+H;i+=90){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i+70,70);ctx.moveTo(i+30,H*.5);ctx.lineTo(i+80,H*.5+50);ctx.stroke()}}
+  if(TH.ice){for(const g of[[140,150,90],[460,330,110],[150,560,100],[450,800,90],[300,470,70]]){const gr=ctx.createRadialGradient(g[0],g[1],0,g[0],g[1],g[2]);gr.addColorStop(0,'rgba(255,255,255,.22)');gr.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=gr;ctx.beginPath();ctx.ellipse(g[0],g[1],g[2],g[2]*.55,-.4,0,TAU);ctx.fill()}}
   if(TH.lava){const t=performance.now()/1000;for(const c of TH.lava){const g=ctx.createRadialGradient(c[0],c[1],2,c[0],c[1],c[2]+10);g.addColorStop(0,'#ffe27a');g.addColorStop(.45,'#ff7a1f');g.addColorStop(.85,'#c2260f');g.addColorStop(1,'rgba(120,20,10,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(c[0],c[1],c[2]+10,0,TAU);ctx.fill();
     ctx.strokeStyle='#3a0f08';ctx.lineWidth=3;ctx.beginPath();ctx.arc(c[0],c[1],c[2],0,TAU);ctx.stroke();for(let i=0;i<3;i++){const ph=(t*.8+i/3+c[0]*.01)%1,an=i*2.1+c[1];ctx.fillStyle=`rgba(255,240,170,${.8*(1-ph)})`;ctx.beginPath();ctx.arc(c[0]+Math.cos(an)*c[2]*.45,c[1]+Math.sin(an)*c[2]*.45,2+ph*5,0,TAU);ctx.fill()}}}
   for(const o of OBS){ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(o[0]+4,o[1]+dn*12,o[2],o[3]);ctx.fillStyle=TH.side;ctx.fillRect(o[0],o[1]+dn*7,o[2],o[3]);ctx.fillStyle=TH.top;ctx.fillRect(o[0],o[1],o[2],o[3]);ctx.fillStyle='rgba(255,255,255,.25)';ctx.fillRect(o[0],dn>0?o[1]:o[1]+o[3]-4,o[2],4)}
@@ -645,10 +645,16 @@ function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;
     if(mode!=='guest'){const[mx,my]=localMove();const p=G.pl[me];p.inp.mx=mx;p.inp.my=my;p.inp.aim=curAim();if(mode==='ai')ai(G.pl[1],dt);step(dt);
       if(mode==='host'){pres.stage='game';pres.snap=snap();flushPres()}
       if(G.over&&!G.shown){G.shown=true;setTimeout(showRes,300)}}
-    else{const[mx,my]=localMove();gi.mx=+mx.toFixed(2);gi.my=+my.toFixed(2);const ca=curAim();gi.aim=ca==null?null:+ca.toFixed(2);pres.inp={...gi};flushPres();for(const f of G.fx)f.t+=dt}
+    else{const[mx,my]=localMove();gi.mx=+mx.toFixed(2);gi.my=+my.toFixed(2);const ca=curAim();gi.aim=ca==null?null:+ca.toFixed(2);pres.inp={...gi};flushPres();for(const f of G.fx)f.t+=dt;guestSmooth(dt,mx,my)}
   }else if(pendingPres)flushPres();
   if(scr==='game'){playFx();draw()}requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
+function guestSmooth(dt,mx,my){if(!G||!G.pl)return;const k=Math.min(1,dt*14);
+  for(const p of G.pl){if(p.tx==null)continue;
+    if(p.i===me&&!p.dead&&!(p.stun>0)&&!(p.jh>0)&&G.ph==='fight'&&p.c!=null){const l=Math.hypot(mx,my),sp=165*CH[p.c].s/100*(p.spin>0?.85:1)*(p.flame>0?.6:1)*(p.drN>0?.5:1);if(l>.05&&!TH.ice)mv(p,mx/Math.max(1,l)*sp*dt,my/Math.max(1,l)*sp*dt);
+      const e=Math.hypot(p.tx-p.x,p.ty-p.y);if(e>90){p.x=p.tx;p.y=p.ty}else{const c=Math.min(1,dt*(l>.05&&!TH.ice?1.2:9));p.x+=(p.tx-p.x)*c;p.y+=(p.ty-p.y)*c}}
+    else{p.x+=(p.tx-p.x)*k;p.y+=(p.ty-p.y)*k}}
+  for(const q of G.pr){q.x+=q.vx*q.sp*dt;q.y+=q.vy*q.sp*dt}for(const z of G.zn)if(z.T)z.t=Math.min(z.T,z.t+dt)}
 function showRes(){const mt=G.pl[me].team,won=G.sc[mt]>=2;$('#rt').textContent=won?'승리!':'패배…';$('#rt').style.color=won?'#ffc83d':'#ff4058';const others=G.sc.map((v,t)=>t).filter(t=>t!==mt);$('#rsc').textContent=others.length===1?G.sc[mt]+' : '+G.sc[others[0]]:'나 '+G.sc[mt]+' · '+others.map(t=>'P'+(G.pl.find(p=>p.team===t).i+1)+' '+G.sc[t]).join(' · ');
   $('#again').hidden=mode==='guest';$('#again').textContent=mode==='ai'?'다시 하기':'다시 대결';$('#rnote').textContent=mode==='guest'?'방장이 "다시 대결"을 누르면 캐릭터 선택으로 넘어가요.':'';show('res')}
 $('#again').onclick=()=>{if(mode==='ai')enterSel();else{hostMid++;setPres({stage:'sel',mid:hostMid,pick:null,snap:null});enterSel()}};
@@ -656,15 +662,15 @@ $('#tomenu').onclick=()=>{if(mode==='ai'){G=null;show('menu')}else leaveRoom()};
 
 /* ---------- multiplayer ---------- */
 let room=null,roomTried=false,myId=Math.random().toString(36).slice(2,8),pres={},peers=[],role=null,lastSend=0,pendingPres=false,hostMid=1,guestMid=0,hostCfg={cap:2,tm:false},inS={},missT={},peerMode=false;
-function flushPres(){if(!room)return;const n=performance.now();if(n-lastSend<70){pendingPres=true;return}lastSend=n;pendingPres=false;pres.gid=myId;try{const r=room.presence(pres);if(r&&r.catch)r.catch(()=>{})}catch(_){}}
+function flushPres(){if(!room)return;const n=performance.now();if(n-lastSend<(peerMode?33:70)){pendingPres=true;return}lastSend=n;pendingPres=false;pres.gid=myId;try{const r=room.presence(pres);if(r&&r.catch)r.catch(()=>{})}catch(_){}}
 function setPres(p){Object.assign(pres,p);lastSend=0;flushPres()}
 function rnd(o){return JSON.parse(JSON.stringify(o,(k,v)=>typeof v==='number'?Math.round(v*10)/10:v))}
 function snap(){return rnd({map:G.map,n:G.n,tm:G.tm?1:0,env:G.env,ph:G.ph,cd:G.cd,sc:G.sc,rd:G.rd,win:G.win,ov:G.over?1:0,
   pl:G.pl.map(p=>({i:p.i,team:p.team,dead:p.dead?1:0,rev:p.rev||0,x:p.x,y:p.y,hp:p.hp,max:p.max,am:p.am,rt:p.rt,face:+p.face.toFixed(2),c:p.c,w:p.w,km:p.km,spin:p.spin,th:+p.th.toFixed(2),flame:p.flame,swapCd:p.swapCd,hitCd:p.hitCd,stun:p.stun||0,psn:p.psn>0?p.psn:0,jh:p.jh||0,drN:p.drN||0,nrk:p.nrk})),
-  pr:G.pr.map(q=>[q.k,q.x,q.y,+Math.atan2(q.vy,q.vx).toFixed(2),q.rk||0]),zn:G.zn,fx:G.fx.map(f=>({k:f.k,x:f.x,y:f.y,t:f.t,life:f.life,a:f.a,r:f.r,w:f.w,txt:f.txt,o:f.o,ti:f.ti,env:f.env,big:f.big,s:f.s,id:f.id,k2:f.k2}))})}
+  pr:G.pr.map(q=>[q.k,q.x,q.y,+Math.atan2(q.vy,q.vx).toFixed(2),q.rk||0,q.sp||0]),zn:G.zn,fx:G.fx.map(f=>({k:f.k,x:f.x,y:f.y,t:f.t,life:f.life,a:f.a,r:f.r,w:f.w,txt:f.txt,o:f.o,ti:f.ti,env:f.env,big:f.big,s:f.s,id:f.id,k2:f.k2}))})}
 function applySnap(sn){if(sn.map!==G.map){G.map=sn.map;setMap(sn.map)}G.n=sn.n;G.tm=!!sn.tm;G.env=sn.env||{t:0};G.ph=sn.ph;G.cd=sn.cd;G.sc=sn.sc;G.rd=sn.rd;G.win=sn.win;
-  while(G.pl.length<sn.pl.length)G.pl.push({});sn.pl.forEach((q,i)=>Object.assign(G.pl[i],q,{burst:[],dead:!!q.dead}));
-  G.pr=sn.pr.map(([k,x,y,a,rk])=>({k,x,y,rk,vx:Math.cos(a),vy:Math.sin(a)}));G.zn=sn.zn||[];G.fx=sn.fx||[];const sp=spawnPts(sn.n,!!sn.tm)[me];flip=!!sp&&sp[1]<H/2}
+  while(G.pl.length<sn.pl.length)G.pl.push({});sn.pl.forEach((q,i)=>{const P=G.pl[i],fresh=P.x===undefined,{x,y,...rest}=q;Object.assign(P,rest,{burst:[],dead:!!q.dead});P.tx=x;P.ty=y;if(fresh||Math.hypot(P.x-x,P.y-y)>120||sn.ph==='count'){P.x=x;P.y=y}});
+  G.pr=sn.pr.map(([k,x,y,a,rk,sp])=>({k,x,y,rk,sp:sp||0,vx:Math.cos(a),vy:Math.sin(a)}));G.zn=sn.zn||[];G.fx=sn.fx||[];const sp=spawnPts(sn.n,!!sn.tm)[me];flip=!!sp&&sp[1]<H/2}
 function parsePeers(raw){let a=raw&&raw.peers?raw.peers:raw;a=Array.isArray(a)?a:Object.values(a||{});return a.map(x=>x&&(x.presence||x.state||x.data||x)).filter(x=>x&&x.gid&&x.gid!==myId)}
 const esc=v=>String(v).replace(/[<>&"']/g,'');
 function cfgName(c){c=c||hostCfg;return c.cap===4?(c.tm?'4인 2대2':'4인 개인전'):c.cap+'인'}
