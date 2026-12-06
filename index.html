@@ -244,7 +244,7 @@ $('#go').onclick=()=>{
 /* ---------- game state ---------- */
 function mkP(i,c,w){const y=i===0?820:140;return{i,x:300,y,c,w,hp:2500,max:2500,am:WP[w].am,rt:0,face:i===0?-PI/2:PI/2,km:0,swapCd:0,spin:0,th:0,ftk:0,flame:0,fl:0,dash:0,dvx:0,dvy:0,burst:[],hitCd:0,aimT:0,lx:300,ly:y,vx:0,vy:0,aiT:0,amx:0,amy:0,str:1,fcd:1,inp:{mx:0,my:0}}}
 function newMatch(c0,w0,c1,w1,m){setMap(m);G={map:m,pl:[mkP(0,c0,w0),mkP(1,c1,w1)],pr:[],zn:[],fx:[],sc:[0,0],rd:1,ph:'count',cd:3,win:-1,over:false,shown:false}}
-function newRound(){if(G.rmap){let m;do{m=Math.floor(rand()*MAPS.length)}while(m===G.map&&MAPS.length>1);G.map=m;setMap(m)}const a=G.pl;G.pl=[mkP(0,a[0].c,a[0].w),mkP(1,a[1].c,a[1].w)];G.pr=[];G.zn=[];G.ph='count';G.cd=3;G.rd++}
+function newRound(){if(G.rmap){let m;do{m=Math.floor(rand()*MAPS.length)}while(m===G.map&&MAPS.length>1);G.map=m;setMap(m)}const a=G.pl;G.pl=[mkP(0,a[0].c,a[0].w),mkP(1,a[1].c,a[1].w)];G.pr=[];G.zn=[];G.fx=[];G.ph='count';G.cd=3;G.rd++}
 function blocked(x,y,r){if(x<r||y<r||x>W-r||y>H-r)return true;for(const o of OBS){const cx=Math.max(o[0],Math.min(x,o[0]+o[2])),cy=Math.max(o[1],Math.min(y,o[1]+o[3]));if((x-cx)**2+(y-cy)**2<r*r)return true}return false}
 function mv(p,dx,dy){if(!blocked(p.x+dx,p.y,R))p.x+=dx;if(!blocked(p.x,p.y+dy,R))p.y+=dy}
 function los(a,b){const d=Math.hypot(b.x-a.x,b.y-a.y),n=Math.ceil(d/12);for(let k=1;k<n;k++){const t=k/n;if(blocked(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t,1))return false}return true}
@@ -286,7 +286,7 @@ function fire(p,a,dd){const w=WP[p.w];if(p.am<1||p.atkCd>0||p.dash>0||p.spin>0||
   case'flame':p.flame=1.1;p.fl=0;p.aimT=0;break;
   case'pistol':{const m=Math.hypot(p.inp.mx,p.inp.my)>.2;p.burst=[0,.09,.18,.27].map(t=>({t,a,k:'bullet',sp:m?.2:.04}))}break;
   case'bomb':{const[x,y]=lobTo(p,c,s,dd,70,320);G.zn.push({k:'bomb',o:p.i,sx:p.x,sy:p.y,x,y,t:0,T:.65})}break;
-  case'hammer':{const[x0,y0]=lobTo(p,c,s,dd,50,240),[tx,ty]=landAt(p.x,p.y,x0,y0);p.jump={sx:p.x,sy:p.y,tx,ty,t:0,T:.55};G.zn.push({k:'jmp',o:p.i,x:tx,y:ty,r:84,t:0,T:.55})}break;
+  case'hammer':{const[x0,y0]=lobTo(p,c,s,dd,50,240),[tx,ty]=landAt(p.x,p.y,x0,y0);p.jump={sx:p.x,sy:p.y,tx,ty,t:0,T:.85};G.zn.push({k:'jmp',o:p.i,x:tx,y:ty,r:84,t:0,T:.85})}break;
   case'spear':if((dd||0)<252)arc(p,a,110,.38,()=>750);else proj(p,'spear',a,650,420,700,7);break;
   case'shotgun':for(let k=0;k<7;k++){const q=proj(p,'pellet',a+(k-3)*.1+(rand()-.5)*.05,800,260,200,4);q.fall=1;q.rg0=260}break;
   case'whip':if(arc(p,a,190,.42,d=>d>140?600:450)){const e=G.pl[1-p.i],d=Math.hypot(e.x-p.x,e.y-p.y);if(d>R*2+20)kb(e,p.x-e.x,p.y-e.y,Math.min(160,d-R*2-10),.22,-1)}break;
@@ -304,7 +304,7 @@ function upP(p,dt){const w=WP[p.w],e=G.pl[1-p.i],I=p.inp;
   p.rlD=Math.max(0,(p.rlD||0)-dt);if(p.am<w.am){if(p.rlD<=0)p.rt+=dt;if(p.rt>=w.rl){p.am++;p.rt=0}}else p.rt=0;
   p.since=(p.since||0)+dt;if(p.since>10&&p.hp>0&&p.hp<p.max)p.hp=Math.min(p.max,p.hp+60*dt);
   p.atkCd=Math.max(0,(p.atkCd||0)-dt);p.swapCd=Math.max(0,p.swapCd-dt);p.aimT=Math.max(0,p.aimT-dt);p.hitCd=Math.max(0,p.hitCd-dt);p.tpCd=Math.max(0,(p.tpCd||0)-dt);
-  if(p.jump){const j=p.jump;j.t+=dt;const k=Math.min(1,j.t/j.T);p.x=j.sx+(j.tx-j.sx)*k;p.y=j.sy+(j.ty-j.sy)*k;p.jh=Math.sin(PI*k)*70;
+  if(p.jump){const j=p.jump;j.t+=dt;const k=Math.min(1,j.t/j.T);p.x=j.sx+(j.tx-j.sx)*k;p.y=j.sy+(j.ty-j.sy)*k;p.jh=Math.sin(PI*k)*95;
     if(k>=1){p.jump=null;p.jh=0;if(aoe(p.i,p.x,p.y,84,1000,0))e.stun=1;fx('slam',p.x,p.y,{r:84});fx('crack',p.x,p.y,{r:84,s:rand()*10})}}
   else if(p.kbt>0){p.kbt-=dt;const nx=p.x+p.kbx*dt,ny=p.y+p.kby*dt;if(blocked(nx,ny,R)){if(p.kbw>=0){hurt(p.kbw,300,p.x-p.kbx,p.y-p.kby);fx('slam',p.x,p.y,{r:8})}p.kbt=0}else{p.x=nx;p.y=ny}}
   if(p.jump){}
