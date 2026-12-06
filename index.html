@@ -342,13 +342,15 @@ function upP(p,dt){if(p.dead)return;const w=WP[p.w],I=p.inp,ens=enemiesOf(p.i);
     if(d<240+R&&Math.abs(adiff(Math.atan2(dy,dx),p.face))<.25+Math.asin(Math.min(1,R/Math.max(d,1)))&&los(p,e))hurt(p.i,e.i,100,p.x,p.y)}}}
   if(TH.lava&&!p.jump&&inLava(p.x,p.y)){p.lvT=(p.lvT||0)-dt;if(p.lvT<=0){p.lvT=.25;envHurt(p,40)}}else p.lvT=0}
 function explode(q){aoe(q.o,q.x,q.y,q.ex,q.dmg,80);boomFx(q.x,q.y,q.ex)}
+function sheltered(p){const a=G.env.wd||0,cx=Math.cos(a),cy=Math.sin(a);for(let d=R+6;d<=130;d+=8)if(blocked(p.x-cx*d,p.y-cy*d,1))return true;return false}
 function stormOn(){return!!TH.storm&&G.env&&(G.env.t%10)>=6}
 function step(dt){
   if(G.ph==='count'){G.cd-=dt;if(G.cd<=0){G.ph='fight';fx('go',W/2,H/2,{})}}
   else if(G.ph==='fight'){
     G.env.t+=dt;
     for(const p of G.pl)upP(p,dt);
-    if(stormOn()){G.env.tk=(G.env.tk||0)-dt;if(G.env.tk<=0){G.env.tk=.25;for(const p of G.pl)envHurt(p,10)}}
+    if(TH.storm){const cy=Math.floor(G.env.t/10);if(G.env.cy!==cy){G.env.cy=cy;G.env.wd=Math.floor(rand()*8)*PI/4}}
+    if(stormOn()){G.env.tk=(G.env.tk||0)-dt;if(G.env.tk<=0){G.env.tk=.25;for(const p of G.pl)if(!p.dead&&!sheltered(p))envHurt(p,10)}}
     for(const q of G.pr){
       if(q.ret){const o=G.pl[q.o],dx=o.x-q.x,dy=o.y-q.y,dl=Math.hypot(dx,dy);if(dl<R+8||o.dead){q.dead=1;continue}q.bt=(q.bt||0)-dt;if(q.bt<=0){q.vx=dx/dl*q.sp;q.vy=dy/dl*q.sp}}
       if(q.guide){const ta=G.pl[q.o].inp.aim;if(ta!=null){const ca=Math.atan2(q.vy,q.vx),mx=3.6*dt,na=ca+Math.max(-mx,Math.min(mx,adiff(ta,ca)));q.vx=Math.cos(na)*q.sp;q.vy=Math.sin(na)*q.sp}}
@@ -575,8 +577,11 @@ function drawBushes(){if(!TH.bush)return;const t=performance.now()/1000;for(cons
   for(const c of TH.bush){for(let i=0;i<6;i++){const an=i*1.05+c[0]*.1,r=c[2]*.55;ctx.fillStyle=i%2?'#3fa85a':'#267a3b';ctx.beginPath();ctx.arc(c[0]+Math.cos(an)*r,c[1]+Math.sin(an)*r+Math.sin(t*2+i)*.8,c[2]*.42,0,TAU);ctx.fill()}}
   const mp=G.pl[me];for(const p of G.pl)if(!p.dead&&mp&&p.team===mp.team&&inBush(p)){ctx.save();ctx.globalAlpha=.55;drawP(p,true);ctx.restore()}}
 function drawFog(){if(!TH.fog)return;const mp=G.pl[me];const cx=mp&&!mp.dead?mp.x:W/2,cy=mp&&!mp.dead?mp.y:H/2,r0=mp&&!mp.dead?150:60;const g=ctx.createRadialGradient(cx,cy,r0,cx,cy,r0+130);g.addColorStop(0,'rgba(190,196,212,0)');g.addColorStop(1,'rgba(190,196,212,.9)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
-function drawStorm(){if(!TH.storm)return;const on=stormOn(),t=performance.now()/1000;ctx.fillStyle=on?'rgba(214,170,100,.32)':'rgba(214,170,100,.06)';ctx.fillRect(0,0,W,H);
-  ctx.strokeStyle=on?'rgba(245,215,160,.55)':'rgba(245,215,160,.15)';ctx.lineWidth=2;const n=on?70:18;for(let i=0;i<n;i++){const y=(i*137.5)%H,x=((i*97.3)+t*(on?700:120))%(W+120)-60;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+(on?40:18),y+4);ctx.stroke()}}
+function drawStorm(){if(!TH.storm)return;const on=stormOn(),t=performance.now()/1000,a=(G.env&&G.env.wd)||0,dx=Math.cos(a),dy=Math.sin(a),px=-dy,py=dx,Lw=1150;
+  ctx.fillStyle=on?'rgba(214,170,100,.32)':'rgba(214,170,100,.06)';ctx.fillRect(0,0,W,H);
+  ctx.save();ctx.beginPath();ctx.rect(0,0,W,H);ctx.clip();ctx.strokeStyle=on?'rgba(245,215,160,.55)':'rgba(245,215,160,.15)';ctx.lineWidth=2;const n=on?80:18,len=on?40:18;
+  for(let i=0;i<n;i++){const u=((i*97.3)+t*(on?700:120))%Lw-Lw/2,v=((i*137.5)%Lw)-Lw/2,x=W/2+dx*u+px*v,y=H/2+dy*u+py*v;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+dx*len,y+dy*len);ctx.stroke()}ctx.restore();
+  const mp=G.pl[me];if(on&&mp&&!mp.dead&&sheltered(mp)){ctx.strokeStyle='rgba(120,220,255,.8)';ctx.lineWidth=3;ctx.setLineDash([5,5]);ctx.beginPath();ctx.arc(mp.x,mp.y,R+8,0,TAU);ctx.stroke();ctx.setLineDash([])}}
 function hud(){ctx.save();ctx.textBaseline='middle';const y=TOPH/2+2,mp=G.pl[me],myT=mp?mp.team:0,teams=[...new Set(G.pl.map(p=>p.team))];
   const lab=t=>{const mem=G.pl.filter(p=>p.team===t);if(t===myT)return mem.length>1?'우리 팀':'나'+(G.n===2?' · '+WP[mp.w].n:'');if(G.n===2)return(mode==='ai'?'AI':'상대')+' · '+WP[mem[0].w].n;if(G.tm)return'상대 팀';return'P'+(mem[0].i+1)};
   const order=[myT,...teams.filter(t=>t!==myT)],cw=(sw-52)/order.length;ctx.font="900 13px 'Noto Sans KR'";
@@ -593,7 +598,7 @@ function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#0b0e1d';ctx.fi
   else if(G.ph==='fight'&&G.fx.some(f=>f.k==='go'))banner('FIGHT!','','#fff');
   else if(G.ph==='end'){const mt=G.pl[me]&&G.pl[me].team;banner(G.win<0?'무승부':'KO!',G.win<0?'':G.win===mt?'라운드 승리':'라운드 패배',G.win===mt?'#3be37a':G.win<0?'#ffc83d':'#ff4058')}
   else if(G.pl[me]&&G.pl[me].dead)banner('','탈락 · 관전 중','#fff');
-  if(G.ph==='fight'&&TH.storm){const t=G.env?G.env.t%10:0;if(t>=5&&t<6||t>=6){ctx.save();ctx.textAlign='center';ctx.font="900 15px 'Noto Sans KR'";ctx.lineWidth=4;ctx.strokeStyle='#0b0e1d';const tx=t>=6?'모래폭풍! 조금씩 피해를 입어요':'모래폭풍이 다가와요';ctx.strokeText(tx,sw/2,OY+24);ctx.fillStyle='#f0c27a';ctx.fillText(tx,sw/2,OY+24);ctx.restore()}}
+  if(G.ph==='fight'&&TH.storm){const t=G.env?G.env.t%10:0;if(t>=5&&t<6||t>=6){ctx.save();ctx.textAlign='center';ctx.font="900 15px 'Noto Sans KR'";ctx.lineWidth=4;ctx.strokeStyle='#0b0e1d';const ar=['→','↘','↓','↙','←','↖','↑','↗'][Math.round(((G.env.wd||0)+(flip?PI:0))/(PI/4))&7],tx=t>=6?'모래폭풍 '+ar+' 벽 뒤에 숨으면 피해 없음':'모래폭풍이 다가와요 '+ar;ctx.strokeText(tx,sw/2,OY+24);ctx.fillStyle='#f0c27a';ctx.fillText(tx,sw/2,OY+24);ctx.restore()}}
   const p=G.pl[me],sb=$('#swap');const isK=p&&WP[p.w].id==='kunai';sb.hidden=!isK;
   if(isK){sb.textContent=p.km?'투척':'근접';const c=p.swapCd/3;sb.style.background=c>0?`conic-gradient(rgba(0,0,0,.55) ${c*360}deg,#7a3cff 0)`:'#7a3cff'}}
 
