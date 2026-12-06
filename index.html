@@ -280,7 +280,7 @@ function fire(p,a,dd){const w=WP[p.w];if(p.am<1||p.atkCd>0||p.dash>0||p.spin>0||
   case'xbow':proj(p,'bolt',a,950,560,1100,9);break;
   case'cannon':proj(p,'ball',a,420,460,1000,13).ex=60;break;
   case'flail':p.spin=1.1;p.th=a;p.ftk=0;p.dash=.15;p.dk='flail';p.dvx=c*700;p.dvy=s*700;break;
-  case'katana':arc(p,a,88,PI*2/3,d=>d>60?960:600);break;
+  case'katana':arc(p,a,88,PI*2/3,d=>d>60?680:430);break;
   case'axe':arc(p,a-.5,78,PI/2,()=>800);arc(p,a+.5,78,PI/2,()=>800);break;
   case'dagger':p.dash=.15;p.dk='dagger';p.dvx=c*870;p.dvy=s*870;break;
   case'flame':p.flame=1.1;p.fl=0;p.aimT=0;break;
