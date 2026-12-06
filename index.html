@@ -334,13 +334,14 @@ function upP(p,dt){if(p.dead)return;const w=WP[p.w],I=p.inp,ens=enemiesOf(p.i);
   if(p.jump){}
   else if(p.dash>0){p.dash-=dt;mv(p,p.dvx*dt,p.dvy*dt);if(p.dash<=0&&p.dk==='dagger')arc(p,p.face,48,PI*.6,()=>650)}
   else if(!(p.stun>0)){let mx=I.mx||0,my=I.my||0;const l=Math.hypot(mx,my);if(l>1){mx/=l;my/=l}
-    let sp=165*CH[p.c].s/100;if(p.spin>0)sp*=.85;if(p.flame>0)sp*=.6;if(p.drN>0)sp*=2;if(G.zn.some(z=>z.k==='water'&&G.pl[z.o].team!==p.team&&Math.hypot(p.x-z.x,p.y-z.y)<z.r))sp*=.5;
+    let sp=165*CH[p.c].s/100;if(p.spin>0)sp*=.85;if(p.flame>0)sp*=.6;if(p.drN>0)sp*=1.5;if(G.zn.some(z=>z.k==='water'&&G.pl[z.o].team!==p.team&&Math.hypot(p.x-z.x,p.y-z.y)<z.r))sp*=.5;
     if(TH.ice){const k=Math.min(1,dt*2.2);p.svx+=(mx*sp-p.svx)*k;p.svy+=(my*sp-p.svy)*k;const ox=p.x,oy=p.y;mv(p,p.svx*dt,p.svy*dt);if(p.x===ox)p.svx*=-.3;if(p.y===oy)p.svy*=-.3}
     else mv(p,mx*sp*dt,my*sp*dt);
     const sh=w.id==='shield';if(l>.15&&p.aimT<=0&&p.flame<=0&&!sh)p.face=Math.atan2(my,mx);if((p.flame>0||sh)&&I.aim!=null)p.face=I.aim}
   for(const b of p.burst)b.t-=dt;
   while(p.burst.length&&p.burst[0].t<=0){const b=p.burst.shift();if(b.k==='arrow')proj(p,'arrow',b.a,900,520,220,6);else proj(p,'bullet',b.a+(rand()-.5)*2*b.sp,900,450,180,5)}
   if(p.spin>0){p.spin-=dt;p.th+=19*dt;for(const e of ens){p.ftkA[e.i]=(p.ftkA[e.i]||0)-dt;const d=Math.hypot(e.x-p.x,e.y-p.y);if(d<=FL+R&&p.ftkA[e.i]<=0){p.ftkA[e.i]=.25;hurt(p.i,e.i,Math.round(200+200*Math.min(1,d/FL)),p.x,p.y)}}}
+  if(p.drN>0){if(p.drLx==null){p.drLx=p.x;p.drLy=p.y}if(Math.hypot(p.x-p.drLx,p.y-p.drLy)>=34){fx('crack',p.x,p.y,{r:26,s:rand()*10});p.drLx=p.x;p.drLy=p.y}}else p.drLx=null;
   if(p.drN>0){p.drT-=dt;if(p.drT<=0){p.drN--;p.drT=.32;for(const e of ens){const d=Math.hypot(e.x-p.x,e.y-p.y);if(d<=DRL+R){hurt(p.i,e.i,300,p.x,p.y);kb(e,e.x-p.x,e.y-p.y,25,.12,-1)}}fx('wave',p.x,p.y,{r:DRL+R});if(p.drN===2)fx('crack',p.x,p.y,{r:DRL*.8,s:rand()*10})}}
   if(p.flame>0){p.flame-=dt;p.fl-=dt;if(p.fl<=0){p.fl=.1;for(const e of ens){const dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy);
     if(d<240+R&&Math.abs(adiff(Math.atan2(dy,dx),p.face))<.25+Math.asin(Math.min(1,R/Math.max(d,1)))&&los(p,e))hurt(p.i,e.i,100,p.x,p.y)}}}
@@ -664,7 +665,7 @@ function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;
 requestAnimationFrame(loop);
 function guestSmooth(dt,mx,my){if(!G||!G.pl)return;const k=Math.min(1,dt*14);
   for(const p of G.pl){if(p.tx==null)continue;
-    if(p.i===me&&!p.dead&&!(p.stun>0)&&!(p.jh>0)&&G.ph==='fight'&&p.c!=null){const l=Math.hypot(mx,my),sp=165*CH[p.c].s/100*(p.spin>0?.85:1)*(p.flame>0?.6:1)*(p.drN>0?2:1);if(l>.05&&!TH.ice)mv(p,mx/Math.max(1,l)*sp*dt,my/Math.max(1,l)*sp*dt);
+    if(p.i===me&&!p.dead&&!(p.stun>0)&&!(p.jh>0)&&G.ph==='fight'&&p.c!=null){const l=Math.hypot(mx,my),sp=165*CH[p.c].s/100*(p.spin>0?.85:1)*(p.flame>0?.6:1)*(p.drN>0?1.5:1);if(l>.05&&!TH.ice)mv(p,mx/Math.max(1,l)*sp*dt,my/Math.max(1,l)*sp*dt);
       const e=Math.hypot(p.tx-p.x,p.ty-p.y);if(e>90){p.x=p.tx;p.y=p.ty}else{const c=Math.min(1,dt*(l>.05&&!TH.ice?1.2:9));p.x+=(p.tx-p.x)*c;p.y+=(p.ty-p.y)*c}}
     else{p.x+=(p.tx-p.x)*k;p.y+=(p.ty-p.y)*k}}
   for(const q of G.pr){q.x+=q.vx*q.sp*dt;q.y+=q.vy*q.sp*dt}for(const z of G.zn)if(z.T)z.t=Math.min(z.T,z.t+dt)}
