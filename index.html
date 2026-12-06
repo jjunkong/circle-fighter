@@ -274,7 +274,7 @@ function hurt(o,ti,dmg,sx,sy){const a=G.pl[o],t=G.pl[ti];if(G.ph!=='fight'||!t||
   if(WP[t.w].id==='shield'&&t.am>=1&&Math.abs(adiff(Math.atan2(sy-t.y,sx-t.x),t.face))<PI/3){v*=.6;fx('blk',t.x,t.y,{a:t.face})}
   if(t.drN>0)v*=.6;v=Math.round(v);t.hp=Math.max(0,t.hp-v);t.since=0;t.hitCd=.12;t.rev=Math.max(t.rev,1);const big=v>=600?1:0;fx('num',t.x,t.y,{txt:String(v),o,ti,big});fx('hit',t.x,t.y,{a:Math.atan2(t.y-sy,t.x-sx),big,s:rand()*10,o,ti});
   if(t.hp<=0)kill(t)}
-function envHurt(t,v){if(G.ph!=='fight'||t.dead)return;t.hp=Math.max(0,t.hp-v);fx('num',t.x,t.y,{txt:String(v),o:-1,ti:t.i,env:1});if(t.hp<=0)kill(t)}
+function envHurt(t,v,ek){if(G.ph!=='fight'||t.dead)return;t.hp=Math.max(0,t.hp-v);fx('num',t.x,t.y,{txt:String(v),o:-1,ti:t.i,env:1,ek});if(t.hp<=0)kill(t)}
 function heal(p,v){if(G.ph!=='fight'||p.dead||p.hp>=p.max)return;const a=Math.min(v,p.max-p.hp);p.hp+=a;fx('heal',p.x,p.y,{txt:'+'+Math.round(a)})}
 function aoe(o,x,y,r,dmg,push){const hit=[];for(const e of enemiesOf(o))if(Math.hypot(e.x-x,e.y-y)<r+R){hurt(o,e.i,dmg,x,y);if(push)kb(e,e.x-x,e.y-y,push,.15,-1);hit.push(e)}return hit}
 const KB={wave:70,shield:40,kunai:15,shuri:8,boom:25,arrow:10,bolt:45,pellet:10,bullet:5,spear:35,card:15};
@@ -345,7 +345,7 @@ function upP(p,dt){if(p.dead)return;const w=WP[p.w],I=p.inp,ens=enemiesOf(p.i);
   if(p.drN>0){p.drT-=dt;if(p.drT<=0){p.drN--;p.drT=.32;for(const e of ens){const d=Math.hypot(e.x-p.x,e.y-p.y);if(d<=DRL+R){hurt(p.i,e.i,300,p.x,p.y);kb(e,e.x-p.x,e.y-p.y,25,.12,-1)}}fx('wave',p.x,p.y,{r:DRL+R});if(p.drN===2)fx('crack',p.x,p.y,{r:DRL*.8,s:rand()*10})}}
   if(p.flame>0){p.flame-=dt;p.fl-=dt;if(p.fl<=0){p.fl=.1;for(const e of ens){const dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy);
     if(d<240+R&&Math.abs(adiff(Math.atan2(dy,dx),p.face))<.25+Math.asin(Math.min(1,R/Math.max(d,1)))&&los(p,e))hurt(p.i,e.i,100,p.x,p.y)}}}
-  if(TH.lava&&!p.jump&&inLava(p.x,p.y)){p.lvT=(p.lvT||0)-dt;if(p.lvT<=0){p.lvT=.25;envHurt(p,40)}}else p.lvT=0}
+  if(TH.lava&&!p.jump&&inLava(p.x,p.y)){p.lvT=(p.lvT||0)-dt;if(p.lvT<=0){p.lvT=.25;envHurt(p,40,'lava')}}else p.lvT=0}
 function explode(q){aoe(q.o,q.x,q.y,q.ex,q.dmg,80);boomFx(q.x,q.y,q.ex)}
 function sheltered(p){const a=G.env.wd||0,cx=Math.cos(a),cy=Math.sin(a);for(let d=R+6;d<=130;d+=8)if(blocked(p.x-cx*d,p.y-cy*d,1))return true;return false}
 function stormOn(){return!!TH.storm&&G.env&&(G.env.t%10)>=6}
@@ -637,12 +637,14 @@ const SFX={
   blk:()=>tone(1200,.08,'square',.12,800),
   beep:hi=>tone(hi?1046:523,hi?.35:.15,'square',.18),
   ko:()=>{tone(660,.6,'square',.2,110);noise(.3,.3,1500)},
-  click:()=>tone(660,.05,'square',.08)};
+  click:()=>tone(660,.05,'square',.08),
+  burn:()=>{noise(.22,.32,3200,'highpass');noise(.12,.25,900,'bandpass');tone(170,.14,'sawtooth',.07,80)},
+  sand:()=>noise(.12,.12,1400,'bandpass')};
 function playFx(){if(!AC||!G||!G.fx)return;
   if(G.ph==='count'){const c=Math.ceil(G.cd);if(c!==prevCd&&c>0){prevCd=c;SFX.beep(0)}}else prevCd=0;
   if(G.ph==='end'&&prevPh==='fight')SFX.ko();prevPh=G.ph;
   const n=performance.now();for(const f of G.fx){if(f.id==null||played.has(f.id))continue;played.add(f.id);if(f.t>.25)continue;const key=f.k+(f.k2||'');if(lastS[key]&&n-lastS[key]<40)continue;lastS[key]=n;
-    switch(f.k){case'muz':SFX.shot(f.k2);break;case'swing':SFX.swing();break;case'num':SFX.hit(f.big);break;case'boom':SFX.boom();break;case'slam':SFX.slam();break;case'blk':SFX.blk();break;case'go':SFX.beep(1);break}}
+    switch(f.k){case'muz':SFX.shot(f.k2);break;case'swing':SFX.swing();break;case'num':if(f.ek==='lava')SFX.burn();else if(f.env)SFX.sand();else SFX.hit(f.big);break;case'boom':SFX.boom();break;case'slam':SFX.slam();break;case'blk':SFX.blk();break;case'go':SFX.beep(1);break}}
   if(played.size>500)played=new Set([...played].slice(-200))}
 const BASS=[45,45,57,45,43,43,55,43,41,41,53,41,43,43,55,47],LEAD=[69,72,76,72,67,71,74,71,65,69,72,69,67,71,74,79];let musT=0,mstep=0;
 const mtof=m=>440*Math.pow(2,(m-69)/12);
@@ -682,7 +684,7 @@ function setPres(p){Object.assign(pres,p);lastSend=0;flushPres()}
 function rnd(o){return JSON.parse(JSON.stringify(o,(k,v)=>typeof v==='number'?Math.round(v*10)/10:v))}
 function snap(){return rnd({map:G.map,n:G.n,tm:G.tm?1:0,env:G.env,ph:G.ph,cd:G.cd,sc:G.sc,rd:G.rd,win:G.win,ov:G.over?1:0,
   pl:G.pl.map(p=>({i:p.i,team:p.team,dead:p.dead?1:0,rev:p.rev||0,x:p.x,y:p.y,hp:p.hp,max:p.max,am:p.am,rt:p.rt,face:+p.face.toFixed(2),c:p.c,w:p.w,km:p.km,spin:p.spin,th:+p.th.toFixed(2),flame:p.flame,swapCd:p.swapCd,hitCd:p.hitCd,stun:p.stun||0,psn:p.psn>0?p.psn:0,jh:p.jh||0,drN:p.drN||0,nrk:p.nrk})),
-  pr:G.pr.map(q=>[q.k,q.x,q.y,+Math.atan2(q.vy,q.vx).toFixed(2),q.rk||0,q.sp||0,q.r||0]),zn:G.zn,fx:G.fx.map(f=>({k:f.k,x:f.x,y:f.y,t:f.t,life:f.life,a:f.a,r:f.r,w:f.w,txt:f.txt,o:f.o,ti:f.ti,env:f.env,big:f.big,s:f.s,id:f.id,k2:f.k2}))})}
+  pr:G.pr.map(q=>[q.k,q.x,q.y,+Math.atan2(q.vy,q.vx).toFixed(2),q.rk||0,q.sp||0,q.r||0]),zn:G.zn,fx:G.fx.map(f=>({k:f.k,x:f.x,y:f.y,t:f.t,life:f.life,a:f.a,r:f.r,w:f.w,txt:f.txt,o:f.o,ti:f.ti,env:f.env,ek:f.ek,big:f.big,s:f.s,id:f.id,k2:f.k2}))})}
 function applySnap(sn){if(sn.map!==G.map){G.map=sn.map;setMap(sn.map)}G.n=sn.n;G.tm=!!sn.tm;G.env=sn.env||{t:0};G.ph=sn.ph;G.cd=sn.cd;G.sc=sn.sc;G.rd=sn.rd;G.win=sn.win;
   while(G.pl.length<sn.pl.length)G.pl.push({});sn.pl.forEach((q,i)=>{const P=G.pl[i],fresh=P.x===undefined,{x,y,...rest}=q;Object.assign(P,rest,{burst:[],dead:!!q.dead});P.tx=x;P.ty=y;if(fresh||Math.hypot(P.x-x,P.y-y)>120||sn.ph==='count'){P.x=x;P.y=y}});
   G.pr=sn.pr.map(([k,x,y,a,rk,sp,r])=>({k,x,y,rk,r,sp:sp||0,vx:Math.cos(a),vy:Math.sin(a)}));G.zn=sn.zn||[];G.fx=sn.fx||[];const sp=spawnPts(sn.n,!!sn.tm)[me];flip=!!sp&&sp[1]<H/2}
