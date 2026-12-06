@@ -192,7 +192,7 @@ const WP=[
 {id:'whip',n:'채찍',d:'길고 가는 휘두르기 · 맞으면 끌어옴 · 끝에 맞으면 강함',am:3,rl:2.0,rg:190},
 {id:'fan',n:'부채',d:'바람으로 밀어냄 · 벽에 부딪히면 추가 피해',am:3,rl:1.5,rg:175},
 {id:'potion',n:'물약',d:'던지면 2초 장판 · 적은 지속 피해, 나는 회복',am:3,rl:1.6,rg:320},
-{id:'card',n:'카드',d:'2~A 무작위 카드 · 높을수록 강함 (300~1000)',am:3,rl:1.3,rg:500},
+{id:'card',n:'카드',d:'2~A 무작위 카드 · 높을수록 강함 (300~800)',am:3,rl:1.3,rg:500},
 {id:'missile',n:'유도탄',d:'발사 후 조준 조이스틱으로 조종 · 폭발',am:1,rl:2.6,rg:650},
 {id:'portal',n:'포탈건',d:'조준한 곳에 포탈 · 적이 들어가면 순간이동+피해',am:3,rl:1.5,rg:300},
 {id:'drill',n:'드릴',d:'주변 땅에 충격파 3번 · 밀쳐냄',am:3,rl:1.6,rg:115}];
@@ -292,7 +292,7 @@ function fire(p,a,dd){const w=WP[p.w];if(p.am<1||p.atkCd>0||p.dash>0||p.spin>0||
   case'whip':if(arc(p,a,190,.42,d=>d>140?600:450)){const e=G.pl[1-p.i],d=Math.hypot(e.x-p.x,e.y-p.y);if(d>R*2+20)kb(e,p.x-e.x,p.y-e.y,Math.min(160,d-R*2-10),.22,-1)}break;
   case'fan':if(arc(p,a,175,.95,()=>250)){const e=G.pl[1-p.i];kb(e,e.x-p.x,e.y-p.y,70,.2,p.i)}break;
   case'potion':{const[x,y]=lobTo(p,c,s,dd,70,320);G.zn.push({k:'potf',o:p.i,sx:p.x,sy:p.y,x,y,t:0,T:.6})}break;
-  case'card':{const rk=p.nrk,q=proj(p,'card',a,760,500,Math.round(300+700*rk/12),12);q.rk=rk;p.nrk=Math.floor(rand()*13)}break;
+  case'card':{const rk=p.nrk,q=proj(p,'card',a,760,500,Math.round(300+500*rk/12),12);q.rk=rk;p.nrk=Math.floor(rand()*13)}break;
   case'missile':{const q=proj(p,'missile',a,330,1100,850,8);q.ex=42;q.guide=1}break;
   case'portal':{const q=proj(p,'portalb',a,620,Math.max(80,Math.min(320,dd||250)),0,6);q.nohit=1}break;
   case'drill':p.drN=3;p.drT=0;break;
