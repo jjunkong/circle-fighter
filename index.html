@@ -200,7 +200,7 @@ const WP=[
 {id:'missile',n:'유도탄',d:'발사 후 조준 조이스틱으로 조종 · 폭발',am:1,rl:2.6,rg:650},
 {id:'portal',n:'포탈건',d:'멀리 쏴서 포탈 · 적은 순간이동+피해, 나는 포탈 사이 이동',am:3,rl:1.5,rg:450},
 {id:'trident',n:'삼지창',d:'찌르면 파도가 밀려 나가 적을 밀어냄 · 지나간 자리 물웅덩이는 적을 느리게',am:3,rl:1.4,rg:260},
-{id:'drill',n:'드릴',d:'주변 땅에 충격파 3번 · 밀쳐냄 · 쓰는 동안 빨라지고 피해 40% 감소',am:3,rl:1.6,rg:115}];
+{id:'drill',n:'드릴',d:'주변 땅에 충격파 3번 · 밀쳐냄 · 쓰는 동안 빨라지고 피해 30% 감소',am:3,rl:1.6,rg:115}];
 WP.forEach(w=>w.rl=+(w.rl*1.5).toFixed(2));WP.find(w=>w.id==='cannon').rl=3.2;WP.find(w=>w.id==='hammer').rl=3;WP.sort((a,b)=>a.n<b.n?-1:a.n>b.n?1:0);
 const DF=[{react:.6,err:.42,dodge:.1,fcd:1.4,lead:0},{react:.33,err:.18,dodge:.45,fcd:.8,lead:.5},{react:.14,err:.06,dodge:.85,fcd:.42,lead:1}];
 const sy=l=>l.flatMap(r=>[r,[W-r[0]-r[2],H-r[1]-r[3],r[2],r[3]]]);
@@ -272,7 +272,7 @@ function boomFx(x,y,r){fx('boom',x,y,{r,s:rand()*10})}
 function kill(t){t.dead=true;t.hp=0;fx('boom',t.x,t.y,{r:6,s:rand()*10});const at=aliveTeams();if(at.length<=1&&G.ph==='fight'){G.ph='end';G.cd=2.4;G.win=at.length?at[0]:-1;if(G.win>=0)G.sc[G.win]++}}
 function hurt(o,ti,dmg,sx,sy){const a=G.pl[o],t=G.pl[ti];if(G.ph!=='fight'||!t||t.dead||t.jump||t.team===a.team)return;let v=dmg*CH[a.c].a/CH[t.c].d;
   if(WP[t.w].id==='shield'&&t.am>=1&&Math.abs(adiff(Math.atan2(sy-t.y,sx-t.x),t.face))<PI/3){v*=.6;fx('blk',t.x,t.y,{a:t.face})}
-  if(t.drN>0)v*=.6;v=Math.round(v);t.hp=Math.max(0,t.hp-v);t.since=0;t.hitCd=.12;t.rev=Math.max(t.rev,1);const big=v>=600?1:0;fx('num',t.x,t.y,{txt:String(v),o,ti,big});fx('hit',t.x,t.y,{a:Math.atan2(t.y-sy,t.x-sx),big,s:rand()*10,o,ti});
+  if(t.drN>0)v*=.7;v=Math.round(v);t.hp=Math.max(0,t.hp-v);t.since=0;t.hitCd=.12;t.rev=Math.max(t.rev,1);const big=v>=600?1:0;fx('num',t.x,t.y,{txt:String(v),o,ti,big});fx('hit',t.x,t.y,{a:Math.atan2(t.y-sy,t.x-sx),big,s:rand()*10,o,ti});
   if(t.hp<=0)kill(t)}
 function envHurt(t,v,ek){if(G.ph!=='fight'||t.dead)return;t.hp=Math.max(0,t.hp-v);fx('num',t.x,t.y,{txt:String(v),o:-1,ti:t.i,env:1,ek});if(t.hp<=0)kill(t)}
 function heal(p,v){if(G.ph!=='fight'||p.dead||p.hp>=p.max)return;const a=Math.min(v,p.max-p.hp);p.hp+=a;fx('heal',p.x,p.y,{txt:'+'+Math.round(a)})}
