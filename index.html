@@ -259,7 +259,7 @@ function blocked(x,y,r){if(x<r||y<r||x>W-r||y>H-r)return true;for(const o of OBS
 function mv(p,dx,dy){if(!blocked(p.x+dx,p.y,R))p.x+=dx;if(!blocked(p.x,p.y+dy,R))p.y+=dy}
 function los(a,b){const d=Math.hypot(b.x-a.x,b.y-a.y),n=Math.ceil(d/12);for(let k=1;k<n;k++){const t=k/n;if(blocked(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t,1))return false}return true}
 function inLava(x,y,m){return(TH.lava||[]).some(c=>Math.hypot(x-c[0],y-c[1])<c[2]+(m||0))}
-function inBush(p){return(TH.bush||[]).some(c=>Math.hypot(p.x-c[0],p.y-c[1])<c[2])||fogC().some(c=>Math.hypot((p.x-c[0])/1.6,p.y-c[1])<c[2]*.8)}
+function inBush(p){return(TH.bush||[]).some(c=>Math.hypot(p.x-c[0],p.y-c[1])<c[2])||fogC().some(c=>Math.hypot((p.x-c[0])/1.6,p.y-c[1])<c[2]*.62)}
 function fogC(){const t=(G&&G.env&&G.env.t)||0,Wr=W+160;return(TH.fogc||[]).map(c=>[((c[0]+t*24)%Wr+Wr)%Wr-80,c[1],c[2]*1.4])}
 function canSee(v,t){if(!t||t.dead)return false;if(!v||v.team===t.team)return true;if(!inBush(t))return true;return t.rev>0||Math.hypot(v.x-t.x,v.y-t.y)<95}
 function enemiesOf(i){const t=G.pl[i].team;return G.pl.filter(q=>!q.dead&&q.team!==t)}
@@ -580,7 +580,7 @@ function drawBushes(){if(!TH.bush)return;const t=performance.now()/1000;for(cons
   for(const c of TH.bush){for(let i=0;i<6;i++){const an=i*1.05+c[0]*.1,r=c[2]*.55;ctx.fillStyle=i%2?'#3fa85a':'#267a3b';ctx.beginPath();ctx.arc(c[0]+Math.cos(an)*r,c[1]+Math.sin(an)*r+Math.sin(t*2+i)*.8,c[2]*.42,0,TAU);ctx.fill()}}
   const mp=G.pl[me];for(const p of G.pl)if(!p.dead&&mp&&p.team===mp.team&&inBush(p)){ctx.save();ctx.globalAlpha=.55;drawP(p,true);ctx.restore()}}
 function drawFog(){if(!TH.fog)return;const t=performance.now()/1000,C=fogC(),mp0=G.pl[me],cx=mp0&&!mp0.dead?mp0.x:W/2,cy=mp0&&!mp0.dead?mp0.y:H/2,r0=mp0&&!mp0.dead?150:60,hg=ctx.createRadialGradient(cx,cy,r0,cx,cy,r0+130);hg.addColorStop(0,'rgba(190,196,212,0)');hg.addColorStop(1,'rgba(190,196,212,.88)');ctx.fillStyle=hg;ctx.fillRect(0,0,W,H);
-  for(const c of C){ctx.save();ctx.translate(c[0],c[1]);ctx.scale(1.6,1);const g=ctx.createRadialGradient(0,0,0,0,0,c[2]+18);g.addColorStop(0,'rgba(206,211,226,.97)');g.addColorStop(.55,'rgba(206,211,226,.9)');g.addColorStop(.8,'rgba(206,211,226,.45)');g.addColorStop(1,'rgba(206,211,226,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,c[2]+18,0,TAU);ctx.fill();ctx.restore()}
+  for(const c of C){ctx.save();ctx.translate(c[0],c[1]);ctx.scale(1.6,1);const g=ctx.createRadialGradient(0,0,0,0,0,c[2]+18);g.addColorStop(0,'rgba(206,211,226,.97)');g.addColorStop(.45,'rgba(206,211,226,.9)');g.addColorStop(.7,'rgba(206,211,226,.35)');g.addColorStop(.9,'rgba(206,211,226,.08)');g.addColorStop(1,'rgba(206,211,226,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,c[2]+18,0,TAU);ctx.fill();ctx.restore()}
   for(const c of C)for(let i=0;i<3;i++){const ox=Math.sin(t*.35+i*2.1+c[1])*c[2]*.5,oy=Math.cos(t*.27+i*1.7)*c[2]*.25,rr=c[2]*(.7+.15*i);ctx.save();ctx.translate(c[0]+ox,c[1]+oy);ctx.scale(2.1,.8);const g=ctx.createRadialGradient(0,0,0,0,0,rr);g.addColorStop(0,'rgba(232,236,245,.35)');g.addColorStop(1,'rgba(232,236,245,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,rr,0,TAU);ctx.fill();ctx.restore()}
   const mp=G.pl[me];for(const p of G.pl)if(!p.dead&&mp&&p.team===mp.team&&C.some(c=>Math.hypot((p.x-c[0])/1.6,p.y-c[1])<c[2]+10)){ctx.save();ctx.globalAlpha=.6;drawP(p,true);ctx.restore()}}
 function drawStorm(){if(!TH.storm)return;const on=stormOn(),t=performance.now()/1000,a=(G.env&&G.env.wd)||0,dx=Math.cos(a),dy=Math.sin(a),px=-dy,py=dx,Lw=1150;
