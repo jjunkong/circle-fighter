@@ -324,7 +324,7 @@ function upP(p,dt){if(p.dead)return;const w=WP[p.w],I=p.inp,ens=enemiesOf(p.i);
   p.since=(p.since||0)+dt;if(p.since>10&&p.hp<p.max)p.hp=Math.min(p.max,p.hp+60*dt);
   p.atkCd=Math.max(0,(p.atkCd||0)-dt);p.swapCd=Math.max(0,p.swapCd-dt);p.aimT=Math.max(0,p.aimT-dt);p.hitCd=Math.max(0,p.hitCd-dt);p.tpCd=Math.max(0,(p.tpCd||0)-dt);p.rev=Math.max(0,p.rev-dt);
   if(p.jump){const j=p.jump;j.t+=dt;const k=Math.min(1,j.t/j.T);p.x=j.sx+(j.tx-j.sx)*k;p.y=j.sy+(j.ty-j.sy)*k;p.jh=Math.sin(PI*k)*95;
-    if(k>=1){p.jump=null;p.jh=0;for(const e of aoe(p.i,p.x,p.y,96,1000,0))e.stun=1;fx('slam',p.x,p.y,{r:96});fx('crack',p.x,p.y,{r:96,s:rand()*10})}}
+    if(k>=1){p.jump=null;p.jh=0;for(const e of aoe(p.i,p.x,p.y,96,800,0))e.stun=1;fx('slam',p.x,p.y,{r:96});fx('crack',p.x,p.y,{r:96,s:rand()*10})}}
   else if(p.kbt>0){p.kbt-=dt;const nx=p.x+p.kbx*dt,ny=p.y+p.kby*dt;if(blocked(nx,ny,R)){if(p.kbw>=0){hurt(p.kbw,p.i,300,p.x-p.kbx,p.y-p.kby);fx('slam',p.x,p.y,{r:8})}p.kbt=0;p.svx=p.svy=0}else{p.x=nx;p.y=ny}}
   if(p.dead)return;
   if(p.jump){}
