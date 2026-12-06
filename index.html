@@ -681,21 +681,22 @@ $$('[data-cap]').forEach(b=>b.onclick=()=>{hostCfg={cap:+b.dataset.cap,tm:b.data
 function hostRoom(){role='host';hostMid=1;inS={};missT={};if(!peerMode)pres.code=String(Math.floor(1000+rand()*9000));setPres({role:'host',nm:'방 '+(pres.code||myId.slice(0,4).toUpperCase()),cap:hostCfg.cap,tm:hostCfg.tm,mem:[],stage:'wait',mid:hostMid,pick:null,snap:null,want:null});lobbyStat()}
 function lobbyStat(){if(role==='host')$('#lstat').textContent=(pres.code?'방 코드: '+pres.code+' · ':'')+cfgName()+' · '+(1+(pres.mem||[]).length)+'/'+hostCfg.cap+'명 입장'+((pres.mem||[]).length<hostCfg.cap-1?' · 기다리는 중…':'')}
 $('#lback').onclick=leaveRoom;
+const PEER_OPTS={debug:1,config:{iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun.cloudflare.com:3478']},{urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}]}};
 function peerRoom(){let peer=null,cb=()=>{};const conns=new Map(),data=new Map(),emit=()=>cb([...data.values()]);
   const attach=c=>{c.on('open',()=>{conns.set(c.peer,c);lastSend=0;flushPres()});c.on('data',d=>{if(d&&typeof d==='object'){data.set(c.peer,d);emit()}});c.on('close',()=>{conns.delete(c.peer);data.delete(c.peer);emit()});c.on('error',()=>{})};
   return{presence(p){for(const c of conns.values())if(c.open)try{c.send(p)}catch(_){}},onPeers(f){cb=f},
-    host(code,ok,err,max){peer=new Peer('circlefighter-'+code);peer.on('open',ok);peer.on('error',err);peer.on('connection',c=>{if(conns.size>=max){c.on('open',()=>{try{c.close()}catch(_){}});return}attach(c)})},
-    join(code,err){peer=new Peer();peer.on('error',err);peer.on('open',()=>attach(peer.connect('circlefighter-'+code,{reliable:true})))},
+    host(code,ok,err,max){peer=new Peer('circlefighter-'+code,PEER_OPTS);peer.on('open',ok);peer.on('error',err);peer.on('disconnected',()=>{try{peer.reconnect()}catch(_){}});peer.on('connection',c=>{if(conns.size>=max){c.on('open',()=>{try{c.close()}catch(_){}});return}if(scr==='lobby')$('#lstat').textContent='친구가 연결하는 중…';attach(c)})},
+    join(code,err){peer=new Peer(PEER_OPTS);peer.on('error',err);const to=setTimeout(()=>{if(!conns.size)err({type:'timeout'})},15000);peer.on('open',()=>{$('#lstat').textContent='방 찾는 중…';const c=peer.connect('circlefighter-'+code,{reliable:true});c.on('open',()=>{clearTimeout(to);$('#lstat').textContent='연결됨 · 입장하는 중…'});attach(c)})},
     close(){try{for(const c of conns.values())c.close();peer&&peer.destroy()}catch(_){}conns.clear();data.clear();peer=null}}}
 function noPeer(){if(typeof Peer==='undefined'){$('#lstat').textContent='연결 모듈을 불러오는 중이에요. 잠시 후 다시 눌러 주세요.';return true}return false}
 function hostPeer(){if(noPeer()){$('#host').hidden=false;return}if(room)room.close();const code=String(Math.floor(1000+rand()*9000));room=peerRoom();room.onPeers(r=>{peers=parsePeers(r);onPeers()});$('#lstat').textContent='방을 여는 중…';
   room.host(code,()=>{pres={};hostRoom();setPres({code});lobbyStat()},
-    e=>{if(e&&e.type==='unavailable-id'){hostPeer();return}if(role==='host'&&scr!=='lobby')return;$('#lstat').textContent='연결 오류가 났어요. 다시 시도해 주세요.';$('#host').hidden=false},hostCfg.cap-1)}
+    e=>{if(e&&e.type==='unavailable-id'){hostPeer();return}if(role==='host'&&scr!=='lobby')return;if(role==='host'&&e&&e.type==='peer-unavailable')return;const t=e&&e.type;$('#lstat').textContent=(t==='network'||t==='server-error'?'연결 서버에 접속할 수 없어요':'연결 오류('+(t||'알 수 없음')+')')+' · 다시 시도해 주세요';$('#host').hidden=false},hostCfg.cap-1)}
 $('#join').onclick=()=>{const code=$('#code').value.trim();if(!/^\d{4}$/.test(code)){$('#lstat').textContent='4자리 숫자를 입력해 주세요';return}
   if(!peerMode){if(!room)return;const h=peers.find(x=>x.role==='host'&&String(x.code)===code);if(!h){$('#lstat').textContent='그 코드의 방을 찾을 수 없어요';return}joinRoom(h.gid);return}
   if(noPeer())return;
   if(room)room.close();room=peerRoom();room.onPeers(r=>{peers=parsePeers(r);onPeers()});role='guest';missT={};pres={role:'guest',want:null};$('#lstat').textContent='연결하는 중…';$('#host').hidden=true;$('#hopts').hidden=true;
-  room.join(code,e=>{if(scr!=='lobby')return;$('#lstat').textContent=e&&e.type==='peer-unavailable'?'그 코드의 방을 찾을 수 없어요':'연결 오류가 났어요. 다시 시도해 주세요.';role=null;$('#host').hidden=false})};
+  room.join(code,e=>{if(scr!=='lobby')return;const t=e&&e.type;$('#lstat').textContent=t==='peer-unavailable'?'그 코드의 방을 찾을 수 없어요 (방장 화면이 켜져 있는지 확인)':t==='timeout'?'연결이 안 돼요 · 와이파이/데이터 네트워크가 막고 있을 수 있어요 (같은 와이파이로 다시 시도)':t==='network'||t==='server-error'?'연결 서버에 접속할 수 없어요 · 잠시 후 다시 시도해 주세요':'연결 오류('+(t||'알 수 없음')+') · 다시 시도해 주세요';role=null;$('#host').hidden=false;if(room){room.close();room=null}})};
 function leaveRoom(){role=null;G=null;setPres({role:'idle',mem:[],want:null,pick:null,snap:null,stage:null,inp:null});if(peerMode&&room){room.close();room=null}show('menu')}
 function disconnected(msg){role=null;G=null;setPres({role:'idle',mem:[],want:null,pick:null,snap:null,stage:null,inp:null});if(peerMode&&room){room.close();room=null}show('lobby');$('#host').hidden=false;$('#host').disabled=false;$('#hopts').hidden=true;$('#lstat').textContent=msg||'연결이 끊겼어요'}
 function joinRoom(h){role='guest';missT={};setPres({role:'guest',want:h});$('#lstat').textContent='연결하는 중…';$('#host').hidden=true;$('#hopts').hidden=true}
