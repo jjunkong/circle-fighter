@@ -638,7 +638,10 @@ const SFX={
   beep:hi=>tone(hi?1046:523,hi?.35:.15,'square',.18),
   ko:()=>{tone(660,.6,'square',.2,110);noise(.3,.3,1500)},
   click:()=>tone(660,.05,'square',.08),
-  burn:()=>{noise(.22,.32,3200,'highpass');noise(.12,.25,900,'bandpass');tone(170,.14,'sawtooth',.07,80)},
+  burn:()=>{if(!AC||!snd)return;if(!NB){NB=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const a=NB.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}const t=AC.currentTime;
+    const src=AC.createBufferSource(),hp=AC.createBiquadFilter(),lp=AC.createBiquadFilter(),g=AC.createGain();src.buffer=NB;hp.type='highpass';hp.frequency.value=2300;lp.type='lowpass';lp.frequency.value=7500;
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.2,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+.42);src.connect(hp);hp.connect(lp);lp.connect(g);g.connect(SG);src.start(t,Math.random()*.5);src.stop(t+.45);
+    for(let i=0;i<4;i++){const tt=t+.02+Math.random()*.32,c=AC.createBufferSource(),bp=AC.createBiquadFilter(),cg=AC.createGain();c.buffer=NB;bp.type='bandpass';bp.frequency.value=1400+Math.random()*2200;bp.Q.value=3;cg.gain.setValueAtTime(.3,tt);cg.gain.exponentialRampToValueAtTime(.001,tt+.015);c.connect(bp);bp.connect(cg);cg.connect(SG);c.start(tt,Math.random()*.8);c.stop(tt+.02)}},
   sand:()=>noise(.12,.12,1400,'bandpass')};
 function playFx(){if(!AC||!G||!G.fx)return;
   if(G.ph==='count'){const c=Math.ceil(G.cd);if(c!==prevCd&&c>0){prevCd=c;SFX.beep(0)}}else prevCd=0;
@@ -674,7 +677,7 @@ function guestSmooth(dt,mx,my){if(!G||!G.pl)return;const k=Math.min(1,dt*14);
 function showRes(){const mt=G.pl[me].team,won=G.sc[mt]>=2;$('#rt').textContent=won?'YOU WON':'YOU LOST';$('#rt').style.color=won?'#ffc83d':'#ff4058';const others=G.sc.map((v,t)=>t).filter(t=>t!==mt);$('#rsc').textContent=others.length===1?G.sc[mt]+' : '+G.sc[others[0]]:'나 '+G.sc[mt]+' · '+others.map(t=>'P'+(G.pl.find(p=>p.team===t).i+1)+' '+G.sc[t]).join(' · ');
   $('#again').hidden=mode==='guest';$('#again').textContent=mode==='ai'?'계속 대전':'다시 대결';$('#repick').hidden=mode!=='ai';$('#tomenu').hidden=mode==='ai';$('#rnote').textContent=mode==='guest'?'방장이 "다시 대결"을 누르면 캐릭터 선택으로 넘어가요.':'';show('res')}
 $('#repick').onclick=()=>enterSel();
-$('#again').onclick=()=>{if(mode==='ai'){const cfg=G.cfg;newMatch(cfg,pickMap());G.rmap=sel.m<0;me=0;flip=false;show('game')}else{hostMid++;setPres({stage:'sel',mid:hostMid,pick:null,snap:null});enterSel()}};
+$('#again').onclick=()=>{if(mode==='ai'){const cfg=[G.cfg[0],{c:Math.floor(rand()*CH.length),w:Math.floor(rand()*WP.length)}];newMatch(cfg,pickMap());G.rmap=sel.m<0;me=0;flip=false;show('game')}else{hostMid++;setPres({stage:'sel',mid:hostMid,pick:null,snap:null});enterSel()}};
 $('#tomenu').onclick=()=>{if(mode==='ai'){G=null;show('menu')}else leaveRoom()};
 
 /* ---------- multiplayer ---------- */
