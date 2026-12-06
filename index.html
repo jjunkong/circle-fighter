@@ -679,7 +679,7 @@ $('#b2').onclick=async()=>{show('lobby');role=null;pres={};$('#lstat').textConte
 $('#host').onclick=()=>{$('#hopts').hidden=false;$('#host').hidden=true};
 $$('[data-cap]').forEach(b=>b.onclick=()=>{hostCfg={cap:+b.dataset.cap,tm:b.dataset.tm==='1'};$('#hopts').hidden=true;if(peerMode)hostPeer();else hostRoom()});
 function hostRoom(){role='host';hostMid=1;inS={};missT={};if(!peerMode)pres.code=String(Math.floor(1000+rand()*9000));setPres({role:'host',nm:'방 '+(pres.code||myId.slice(0,4).toUpperCase()),cap:hostCfg.cap,tm:hostCfg.tm,mem:[],stage:'wait',mid:hostMid,pick:null,snap:null,want:null});lobbyStat()}
-function lobbyStat(){if(role==='host')$('#lstat').textContent=(pres.code?'방 코드: '+pres.code+' · ':'')+cfgName()+' · '+(1+(pres.mem||[]).length)+'/'+hostCfg.cap+'명 입장'+((pres.mem||[]).length<hostCfg.cap-1?' · 기다리는 중…':'')}
+function lobbyStat(){if(role==='host')$('#lstat').textContent=(pres.code?(peerMode?'방 코드: ':'claude.ai 전용 코드: ')+pres.code+' · ':'')+cfgName()+' · '+(1+(pres.mem||[]).length)+'/'+hostCfg.cap+'명 입장'+((pres.mem||[]).length<hostCfg.cap-1?' · 기다리는 중…':'')}
 $('#lback').onclick=leaveRoom;
 const PEER_OPTS={debug:1,config:{iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun.cloudflare.com:3478']},{urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}]}};
 function peerRoom(){let peer=null,cb=()=>{};const conns=new Map(),data=new Map(),emit=()=>cb([...data.values()]);
