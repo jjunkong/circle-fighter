@@ -318,7 +318,7 @@ function fire(p,a,dd){const w=WP[p.w];if(p.dead||p.am<1||p.atkCd>0||p.dash>0||p.
   }}
 function upP(p,dt){if(p.dead)return;const w=WP[p.w],I=p.inp,ens=enemiesOf(p.i);
   if(p.stun>0){p.stun-=dt;I.fire=null;I.swap=0}
-  if(p.psn>0){p.psn-=dt;p.psnTk-=dt;if(p.psnTk<=0){p.psnTk=.25;hurt(p.psnO,p.i,40,p.x,p.y);if(p.dead)return}}
+  if(p.psn>0){p.psn-=dt;p.psnTk-=dt;if(p.psnTk<=0){p.psnTk=.25;hurt(p.psnO,p.i,80,p.x,p.y);if(p.dead)return}}
   if(I.swap){I.swap=0;if(w.id==='kunai'&&p.swapCd<=0){p.km^=1;p.swapCd=3}}
   if(I.fire){const f=I.fire;I.fire=null;fire(p,f.a,f.d)}
   p.rlD=Math.max(0,(p.rlD||0)-dt);if(p.am<w.am){if(p.rlD<=0)p.rt+=dt;if(p.rt>=w.rl){p.am++;p.rt=0}}else p.rt=0;
