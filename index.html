@@ -176,7 +176,7 @@ const CH=[
 {n:'옐로',t:'속도↑ 공격↓',c:'#ffd93d',a:90,d:100,s:110},
 {n:'퍼플',t:'속도↑ 방어↓',c:'#b36bff',a:100,d:90,s:110}];
 const WP=[
-{id:'shield',n:'방패',d:'던지는 방패 · 중거리 · 벽에 튕김 · 들고 있으면 정면 피해 40% 감소',am:3,rl:1.4,rg:480},
+{id:'shield',n:'방패',d:'던지는 방패 · 중거리 · 벽에 튕김 · 들고 있으면 정면 피해 40% 감소',am:3,rl:1.4,rg:300},
 {id:'kunai',n:'쿠나이',d:'근접 찌르기 ↔ 투척 전환 (가운데 버튼, 쿨다운 3초)',am:3,rl:1.0,rg:380},
 {id:'shuri',n:'수리검',d:'한 번에 3개를 부채꼴로 던짐',am:3,rl:1.5,rg:300},
 {id:'boom',n:'부메랑',d:'날아갔다 돌아오며 두 번 맞힐 수 있음',am:3,rl:2.2,rg:340},
@@ -293,7 +293,7 @@ function rangeOf(p){const w=WP[p.w];return w.id==='kunai'?(p.km?380:62):w.rg}
 function fire(p,a,dd){const w=WP[p.w];if(p.dead||p.am<1||p.atkCd>0||p.dash>0||p.spin>0||p.flame>0||p.burst.length||p.jump||p.stun>0||p.drN>0)return;
   p.am--;p.atkCd=.35;p.rlD=.6;p.face=a;p.aimT=.6;p.rev=Math.max(p.rev,1);const c=Math.cos(a),s=Math.sin(a);
   switch(w.id){
-  case'shield':proj(p,'shield',a,720,480,560,11.5);break;
+  case'shield':proj(p,'shield',a,720,300,560,11.5);break;
   case'kunai':if(p.km===0)arc(p,a,62,PI/3,()=>900);else proj(p,'kunai',a,700,380,650,8);break;
   case'shuri':for(const da of[-.21,0,.21])proj(p,'shuri',a+da,620,300,380,9);break;
   case'boom':proj(p,'boom',a,520,340,600,7).bm=1;break;
