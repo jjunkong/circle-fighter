@@ -341,7 +341,7 @@ function step(dt){
     G.pr=G.pr.filter(q=>!q.dead);
     for(const z of G.zn){if(z.dead)continue;z.t+=dt;const e=G.pl[1-z.o],own=G.pl[z.o];
       if(z.k==='pz'){if(!(e.psn>0)&&e.hp>0&&Math.hypot(e.x-z.x,e.y-z.y)<z.r+R){e.psn=1;e.psnTk=0;e.psnO=z.o}z.tk=(z.tk||0)-dt;if(z.tk<=0){z.tk=.25;if(Math.hypot(own.x-z.x,own.y-z.y)<z.r+R)heal(own,150)}}
-      if(z.k==='portal'&&!(e.tpCd>0)&&!e.jump&&Math.hypot(e.x-z.x,e.y-z.y)<z.r+R*.4){z.dead=1;hurt(z.o,450,z.x,z.y);const ot=G.zn.find(o=>o!==z&&!o.dead&&o.k==='portal'&&o.o===z.o);let[nx,ny]=ot?[ot.x,ot.y]:freeSpot();if(blocked(nx,ny,R))[nx,ny]=freeSpot();
+      if(z.k==='portal'&&!(e.tpCd>0)&&!e.jump&&Math.hypot(e.x-z.x,e.y-z.y)<z.r+R*.4){z.dead=1;hurt(z.o,550,z.x,z.y);const ot=G.zn.find(o=>o!==z&&!o.dead&&o.k==='portal'&&o.o===z.o);let[nx,ny]=ot?[ot.x,ot.y]:freeSpot();if(blocked(nx,ny,R))[nx,ny]=freeSpot();
         fx('tp',e.x,e.y,{});e.x=nx;e.y=ny;e.lx=nx;e.ly=ny;e.kbt=0;e.tpCd=1.2;fx('tp',nx,ny,{});continue}
       if(z.t>=z.T){z.dead=1;
         if(z.k==='bomb'){aoe(z.o,z.x,z.y,45,650,60);boomFx(z.x,z.y,45)}
