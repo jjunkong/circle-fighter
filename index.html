@@ -214,7 +214,7 @@ function setMap(i){TH=MAPS[i]||MAPS[0];OBS=TH.o}
 const symC=l=>l.flatMap(c=>[c,[W-c[0],H-c[1],c[2]]]);
 Object.assign(MAPS[0],{fog:1,hz:'안개'});Object.assign(MAPS[1],{storm:1,hz:'모래폭풍'});
 Object.assign(MAPS[2],{hz:'덤불',bush:symC([[138,318,32],[166,318,28],[150,342,28],[300,297,35],[336,313,30],[266,316,30],[467,326,35],[503,345,30],[473,362,30],[48,350,30],[72,374,28],[207,446,32],[241,462,30],[212,482,27],[550,600,30],[528,624,28]])});
-Object.assign(MAPS[3],{ice:1,hz:'빙판'});Object.assign(MAPS[4],{hz:'용암',lava:symC([[185,250,48],[235,265,40],[205,215,34],[430,215,42],[475,245,36],[400,250,30]])});
+Object.assign(MAPS[3],{ice:1,hz:'빙판'});Object.assign(MAPS[4],{hz:'용암',lava:symC([[185,250,48],[235,265,40],[205,215,34],[430,215,42],[475,245,36],[400,250,30],[300,480,64],[248,470,36]])});
 const FL=95;
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let FXID=0;
