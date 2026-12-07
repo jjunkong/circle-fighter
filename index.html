@@ -200,7 +200,7 @@ const WP=[
 {id:'missile',n:'유도탄',d:'발사 후 조준 조이스틱으로 조종 · 폭발',am:1,rl:2.6,rg:650},
 {id:'portal',n:'포탈건',d:'멀리 쏴서 포탈 · 적은 순간이동+피해, 나는 포탈 사이 이동',am:3,rl:1.5,rg:450},
 {id:'trident',n:'삼지창',d:'찌르면 파도가 밀려 나가 적을 밀어냄 · 지나간 자리 물웅덩이는 적을 느리게',am:3,rl:1.4,rg:260},
-{id:'mine',n:'지뢰',d:'발밑에 설치 · 1초 뒤 숨겨지고 적이 밟으면 폭발',am:3,rl:1.6,rg:140},
+{id:'mine',n:'지뢰',d:'던져서 설치 · 1초 뒤 숨겨지고 적이 밟으면 폭발 · 최대 3개',am:3,rl:1.6,rg:260},
 {id:'icicle',n:'고드름',d:'중거리 고드름 · 맞으면 2초 동안 얼어붙음',am:3,rl:1.0,rg:380},
 {id:'drill',n:'드릴',d:'주변 땅에 충격파 3번 · 밀쳐냄 · 쓰는 동안 빨라지고 피해 30% 감소',am:3,rl:1.6,rg:115}];
 WP.forEach(w=>w.rl=+(w.rl*1.5).toFixed(2));WP.find(w=>w.id==='cannon').rl=3.2;WP.find(w=>w.id==='hammer').rl=3;WP.find(w=>w.id==='xbow').rl=3.8;WP.sort((a,b)=>a.n<b.n?-1:a.n>b.n?1:0);
@@ -326,7 +326,7 @@ function fire(p,a,dd){const w=WP[p.w];if(p.dead||p.am<1||p.atkCd>0||p.dash>0||p.
   case'missile':{const q=proj(p,'missile',a,330,1100,850,8);q.ex=42;q.guide=1}break;
   case'portal':{const q=proj(p,'portalb',a,800,450,0,6);q.nohit=1}break;
   case'drill':p.drN=3;p.drT=0;break;
-  case'mine':{const mine=G.zn.filter(z=>z.k==='mine'&&z.o===p.i);if(mine.length>=3)mine[0].dead=1;G.zn.push({k:'mine',o:p.i,x:p.x,y:p.y,t:0,T:30})}break;
+  case'mine':{const mine=G.zn.filter(z=>(z.k==='mine'||z.k==='minef')&&z.o===p.i&&!z.dead);if(mine.length>=3)mine[0].dead=1;const[x0,y0]=lobTo(p,c,s,dd,60,260),[x,y]=landAt(p.x,p.y,x0,y0);G.zn.push({k:'minef',o:p.i,sx:p.x,sy:p.y,x,y,t:0,T:.5})}break;
   case'icicle':proj(p,'icicle',a,780,380,350,12).frz=1;break;
   case'trident':{const q=proj(p,'wave',a,420,260,450,8);q.pc=1;fx('swing',p.x,p.y,{a,r:44,w:.5})}break;
   }}
@@ -393,6 +393,7 @@ function step(dt){
         fx('tp',e.x,e.y,{});e.x=nx;e.y=ny;e.lx=nx;e.ly=ny;e.kbt=0;e.tpCd=1.2;fx('tp',nx,ny,{});break}if(z.dead)continue}
       if(z.t>=z.T){z.dead=1;
         if(z.k==='bomb'){aoe(z.o,z.x,z.y,45,650,60);boomFx(z.x,z.y,45)}
+        else if(z.k==='minef'){G.zn.push({k:'mine',o:z.o,x:z.x,y:z.y,t:0,T:30})}
         else if(z.k==='potf'){aoe(z.o,z.x,z.y,45,325,0);fx('splash',z.x,z.y,{r:45});G.zn.push({k:'pz',o:z.o,x:z.x,y:z.y,r:45,t:0,T:2,tk:0})}}}
     G.zn=G.zn.filter(z=>!z.dead);
   }else if(G.ph==='end'){G.cd-=dt;if(G.cd<=0){if(G.sc.some(v=>v>=2))G.over=true;else newRound()}}
@@ -555,10 +556,11 @@ function drawZones(){const upW=flip?1:-1;
       for(let i=0;i<7;i++){const an=i*.9+tt*.7,d=(z.r*.8)*((i*37%10)/10),by=((tt*1.4+i*.37)%1);ctx.fillStyle='rgba(200,255,215,.75)';ctx.beginPath();ctx.arc(z.x+Math.cos(an)*d,z.y+Math.sin(an)*d+upW*by*14,2+2*(1-by),0,TAU);ctx.fill()}ctx.restore()}
     else if(z.k==='portal'){const tt=performance.now()/1000,al=Math.min(1,(z.T-z.t)),mine=z.o===me;ctx.save();ctx.globalAlpha=al;const g=ctx.createRadialGradient(z.x,z.y,0,z.x,z.y,z.r+6);g.addColorStop(0,'#1a0b33');g.addColorStop(.6,mine?'#5b3bff':'#c02fd0');g.addColorStop(1,'rgba(150,80,255,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(z.x,z.y,z.r+6,0,TAU);ctx.fill();
       ctx.strokeStyle=mine?'#8fd3ff':'#ff8ae6';ctx.lineWidth=2.5;for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(z.x,z.y,z.r-i*6,tt*(3+i)+i,tt*(3+i)+i+3.6);ctx.stroke()}ctx.restore()}
-    else{const pot=z.k==='potf';ctx.strokeStyle=pot?'rgba(90,230,140,.85)':'rgba(255,64,88,.8)';ctx.lineWidth=3;ctx.setLineDash([6,6]);ctx.beginPath();ctx.arc(z.x,z.y,45,0,TAU);ctx.stroke();ctx.setLineDash([]);
+    else{const pot=z.k==='potf',mn=z.k==='minef';ctx.strokeStyle=pot?'rgba(90,230,140,.85)':'rgba(255,64,88,.8)';ctx.lineWidth=3;ctx.setLineDash([6,6]);ctx.beginPath();ctx.arc(z.x,z.y,mn?16:45,0,TAU);ctx.stroke();ctx.setLineDash([]);
       const bx=z.sx+(z.x-z.sx)*k,by=z.sy+(z.y-z.sy)*k,hg=Math.sin(PI*k)*70;
       ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(bx,by,9,5,0,0,TAU);ctx.fill();
-      if(pot){ctx.fillStyle='#5ee08a';ctx.strokeStyle='#1d6b3a';ctx.lineWidth=2;ctx.beginPath();ctx.arc(bx,by+upW*hg,9,0,TAU);ctx.fill();ctx.stroke();ctx.fillStyle='#cfefff';ctx.fillRect(bx-3,by+upW*hg-15,6,7);ctx.fillStyle='#8a5a2b';ctx.fillRect(bx-3,by+upW*hg-18,6,3)}
+      if(mn){ctx.fillStyle='#2b2f3a';ctx.beginPath();ctx.arc(bx,by+upW*hg,10,0,TAU);ctx.fill();ctx.fillStyle='#ff4058';ctx.beginPath();ctx.arc(bx,by+upW*hg,3,0,TAU);ctx.fill()}
+      else if(pot){ctx.fillStyle='#5ee08a';ctx.strokeStyle='#1d6b3a';ctx.lineWidth=2;ctx.beginPath();ctx.arc(bx,by+upW*hg,9,0,TAU);ctx.fill();ctx.stroke();ctx.fillStyle='#cfefff';ctx.fillRect(bx-3,by+upW*hg-15,6,7);ctx.fillStyle='#8a5a2b';ctx.fillRect(bx-3,by+upW*hg-18,6,3)}
       else{ctx.fillStyle='#22222c';ctx.beginPath();ctx.arc(bx,by+upW*hg,10,0,TAU);ctx.fill();ctx.fillStyle='#ff9f1c';ctx.fillRect(bx-2,by+upW*hg-15,4,6)}}}
   for(const p of G.pl){if(p.spin>0){const bx=p.x+Math.cos(p.th)*FL,by=p.y+Math.sin(p.th)*FL;
       ctx.strokeStyle='rgba(255,255,255,.12)';ctx.lineWidth=2;ctx.fillStyle='rgba(255,255,255,.07)';ctx.beginPath();ctx.arc(p.x,p.y,FL+R,0,TAU);ctx.fill();ctx.beginPath();ctx.arc(p.x,p.y,FL,0,TAU);ctx.stroke();
@@ -591,7 +593,7 @@ function drawCracks(){for(const f of G.fx){if(f.k!=='crack')continue;const al=Ma
   ctx.restore()}}
 function drawAim(){const p=G.pl[me];if(!p||RS.id===null||G.ph!=='fight')return;const l=Math.hypot(RS.vx,RS.vy);if(l<.28)return;
   const a=worldAng(RS.vx,RS.vy),id=WP[p.w].id,rg=rangeOf(p);ctx.save();ctx.fillStyle='rgba(255,255,255,.22)';ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=2;
-  const LB={bomb:[70,320,45],potion:[70,320,45],hammer:[50,240,84]}[id];
+  const LB={bomb:[70,320,45],potion:[70,320,45],hammer:[50,240,84],mine:[60,260,16]}[id];
   if(LB){const d=Math.max(LB[0],Math.min(LB[1],l*LB[1])),tx=p.x+Math.cos(a)*d,ty=p.y+Math.sin(a)*d,uw=flip?1:-1;ctx.beginPath();ctx.arc(tx,ty,LB[2],0,TAU);ctx.fill();ctx.stroke();ctx.setLineDash([8,7]);ctx.beginPath();for(let k=0;k<=24;k++){const t=k/24;const x=p.x+(tx-p.x)*t,y=p.y+(ty-p.y)*t+uw*Math.sin(PI*t)*70;k?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.lineWidth=6;ctx.strokeStyle='rgba(0,0,0,.35)';ctx.stroke();ctx.lineWidth=3;ctx.strokeStyle='#fff';ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='rgba(255,64,88,.6)';ctx.beginPath();ctx.arc(tx,ty,5,0,TAU);ctx.fill()}
   else if(id==='flail'||id==='drill'){ctx.beginPath();ctx.arc(p.x,p.y,(id==='drill'?DRL:FL)+R,0,TAU);ctx.fill()}
   else if(id==='spear'&&l*420<252){ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.arc(p.x,p.y,110+R,a-.38,a+.38);ctx.closePath();ctx.fill()}
