@@ -201,7 +201,7 @@ const WP=[
 {id:'portal',n:'포탈건',d:'멀리 쏴서 포탈 · 적은 순간이동+피해, 나는 포탈 사이 이동',am:3,rl:1.5,rg:450},
 {id:'trident',n:'삼지창',d:'찌르면 파도가 밀려 나가 적을 밀어냄 · 지나간 자리 물웅덩이는 적을 느리게',am:3,rl:1.4,rg:260},
 {id:'mine',n:'지뢰',d:'발밑에 설치 · 1초 뒤 숨겨지고 적이 밟으면 폭발',am:3,rl:1.6,rg:140},
-{id:'icicle',n:'고드름',d:'중거리 고드름 · 맞으면 2초 동안 얼어붙음',am:3,rl:1.4,rg:380},
+{id:'icicle',n:'고드름',d:'중거리 고드름 · 맞으면 2초 동안 얼어붙음',am:3,rl:1.0,rg:380},
 {id:'drill',n:'드릴',d:'주변 땅에 충격파 3번 · 밀쳐냄 · 쓰는 동안 빨라지고 피해 30% 감소',am:3,rl:1.6,rg:115}];
 WP.forEach(w=>w.rl=+(w.rl*1.5).toFixed(2));WP.find(w=>w.id==='cannon').rl=3.2;WP.find(w=>w.id==='hammer').rl=3;WP.find(w=>w.id==='xbow').rl=3.8;WP.sort((a,b)=>a.n<b.n?-1:a.n>b.n?1:0);
 const DF=[{react:.6,err:.42,dodge:.1,fcd:1.4,lead:0},{react:.33,err:.18,dodge:.45,fcd:.8,lead:.5},{react:.14,err:.06,dodge:.85,fcd:.42,lead:1}];
@@ -280,7 +280,7 @@ function boomFx(x,y,r){fx('boom',x,y,{r,s:rand()*10})}
 function kill(t){t.dead=true;t.hp=0;fx('boom',t.x,t.y,{r:6,s:rand()*10});const at=aliveTeams();if(at.length<=1&&G.ph==='fight'){G.ph='end';G.cd=2.4;G.win=at.length?at[0]:-1;if(G.win>=0)G.sc[G.win]++}}
 function hurt(o,ti,dmg,sx,sy,nb){const a=G.pl[o],t=G.pl[ti];if(G.ph!=='fight'||!t||t.dead||t.jump||t.team===a.team)return;let v=dmg*CH[a.c].a/CH[t.c].d;
   if(WP[t.w].id==='shield'&&t.am>=1&&Math.abs(adiff(Math.atan2(sy-t.y,sx-t.x),t.face))<PI/3){v*=.6;fx('blk',t.x,t.y,{a:t.face})}
-  if(t.frz>0&&!nb){v+=300;t.frz=0;t.stun=0;fx('shatter',t.x,t.y,{s:rand()*10})}
+  if(t.frz>0&&!nb){v+=300;t.frz=0;t.stun=0;t.frzImm=1;fx('shatter',t.x,t.y,{s:rand()*10})}
   if(t.drN>0)v*=.7;v=Math.round(v);t.hp=Math.max(0,t.hp-v);t.since=0;t.hitCd=.12;t.rev=Math.max(t.rev,1);const big=v>=600?1:0;fx('num',t.x,t.y,{txt:String(v),o,ti,big});fx('hit',t.x,t.y,{a:Math.atan2(t.y-sy,t.x-sx),big,s:rand()*10,o,ti});
   if(t.hp<=0)kill(t)}
 function envHurt(t,v,ek){if(G.ph!=='fight'||t.dead)return;t.hp=Math.max(0,t.hp-v);fx('num',t.x,t.y,{txt:String(v),o:-1,ti:t.i,env:1,ek});if(t.hp<=0)kill(t)}
@@ -327,11 +327,11 @@ function fire(p,a,dd){const w=WP[p.w];if(p.dead||p.am<1||p.atkCd>0||p.dash>0||p.
   case'portal':{const q=proj(p,'portalb',a,800,450,0,6);q.nohit=1}break;
   case'drill':p.drN=3;p.drT=0;break;
   case'mine':{const mine=G.zn.filter(z=>z.k==='mine'&&z.o===p.i);if(mine.length>=3)mine[0].dead=1;G.zn.push({k:'mine',o:p.i,x:p.x,y:p.y,t:0,T:30})}break;
-  case'icicle':proj(p,'icicle',a,780,380,350,8).frz=1;break;
+  case'icicle':proj(p,'icicle',a,780,380,350,12).frz=1;break;
   case'trident':{const q=proj(p,'wave',a,420,260,450,8);q.pc=1;fx('swing',p.x,p.y,{a,r:44,w:.5})}break;
   }}
 function upP(p,dt){if(p.dead)return;const w=WP[p.w],I=p.inp,ens=enemiesOf(p.i);
-  if(p.frz>0)p.frz-=dt;
+  if(p.frz>0)p.frz-=dt;if(p.frzImm>0)p.frzImm-=dt;
   if(p.stun>0){p.stun-=dt;I.fire=null;I.swap=0}
   if(p.psn>0){p.psn-=dt;p.psnTk-=dt;if(p.psnTk<=0){p.psnTk=.25;hurt(p.psnO,p.i,70,p.x,p.y,1);if(p.dead)return}}
   if(I.swap){I.swap=0;if(w.id==='kunai'&&p.swapCd<=0){p.km^=1;p.swapCd=3}}
@@ -379,7 +379,7 @@ function step(dt){
         if(lock>=0){if(q.hits[lock+1]===2&&ed>R+q.r){q.hits.splice(lock,2)}continue}
         if(ed<R+q.r){
           if(q.ex){explode(q);q.dead=1;done=true;break}
-          hurt(q.o,e.i,q.fall?Math.round(q.dmg*(.45+.55*Math.max(0,q.d)/q.rg0)):q.dmg,q.x-q.vx*.05,q.y-q.vy*.05);if(KB[q.k])kb(e,q.vx,q.vy,KB[q.k],.12,-1);if(q.frz&&!e.dead){e.stun=Math.max(e.stun||0,2);e.frz=2}
+          const wf=e.frz>0;hurt(q.o,e.i,q.fall?Math.round(q.dmg*(.45+.55*Math.max(0,q.d)/q.rg0)):q.dmg,q.x-q.vx*.05,q.y-q.vy*.05);if(KB[q.k])kb(e,q.vx,q.vy,KB[q.k],.12,-1);if(q.frz&&!e.dead&&!wf&&!(e.frzImm>0)){e.stun=Math.max(e.stun||0,2);e.frz=2}
           if(q.bm||q.pc){q.hits.push(e.i,1)}else{q.dead=1;done=true;break}}}
         if(done)continue}
       if(q.k==='shield'&&q.d>0&&(q.bn||0)<2&&blocked(q.x,q.y,2)){q.x=px;q.y=py;const bx=blocked(px+q.vx*dt,py,2),by=blocked(px,py+q.vy*dt,2);if(bx||!by)q.vx=-q.vx;if(by||!bx)q.vy=-q.vy;q.bn=(q.bn||0)+1;q.d=q.bn===1?480:300;continue}
@@ -534,7 +534,7 @@ function drawProj(q){const a=Math.atan2(q.vy,q.vx),t=performance.now()/1000;ctx.
   case'card':{ctx.scale(1.5,1.5);if(flip)ctx.rotate(PI);RR(ctx,-5,-7,10,14,1.5);ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle='#333';ctx.lineWidth=.8;ctx.stroke();ctx.fillStyle=(q.rk||0)>=9?'#d62839':'#111';ctx.font="900 7px 'Noto Sans KR',sans-serif";ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(RANKS[q.rk||0],0,.5)}break;
   case'missile':ctx.rotate(a);ctx.fillStyle=`rgba(255,${140+rand()*80|0},40,.9)`;ctx.beginPath();ctx.arc(-11,0,3+rand()*1.5,0,TAU);ctx.fill();ctx.fillStyle='#dfe4ee';ctx.fillRect(-8,-2.5,14,5);ctx.fillStyle='#e0412e';ctx.beginPath();ctx.moveTo(10,0);ctx.lineTo(6,-2.5);ctx.lineTo(6,2.5);ctx.fill();ctx.fillStyle='#5b6b3a';ctx.beginPath();ctx.moveTo(-8,-2.5);ctx.lineTo(-11,-5);ctx.lineTo(-5,-2.5);ctx.moveTo(-8,2.5);ctx.lineTo(-11,5);ctx.lineTo(-5,2.5);ctx.fill();break;
   case'portalb':{const g=ctx.createRadialGradient(0,0,0,0,0,7);g.addColorStop(0,'#fff');g.addColorStop(.4,'#c79bff');g.addColorStop(1,'rgba(140,80,255,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,7,0,TAU);ctx.fill()}break;
-  case'icicle':ctx.rotate(a);ctx.fillStyle='#bfe8ff';ctx.strokeStyle='#5aa6d6';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(10,0);ctx.lineTo(-6,-3.5);ctx.lineTo(-9,0);ctx.lineTo(-6,3.5);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='rgba(255,255,255,.8)';ctx.fillRect(-4,-1,8,1.2);break;
+  case'icicle':ctx.rotate(a);ctx.scale(1.6,1.6);ctx.fillStyle='#bfe8ff';ctx.strokeStyle='#5aa6d6';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(10,0);ctx.lineTo(-6,-3.5);ctx.lineTo(-9,0);ctx.lineTo(-6,3.5);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='rgba(255,255,255,.8)';ctx.fillRect(-4,-1,8,1.2);break;
   case'wave':{ctx.rotate(a);const w=(q.r||16)/2;ctx.lineCap='round';ctx.strokeStyle='rgba(70,150,255,.85)';ctx.lineWidth=7;ctx.beginPath();ctx.arc(-w*.9,0,w,-1.1,1.1);ctx.stroke();ctx.strokeStyle='rgba(225,245,255,.95)';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(-w*.9+2,0,w,-1,1);ctx.stroke();ctx.fillStyle='rgba(255,255,255,.8)';for(let i=-2;i<=2;i++){ctx.beginPath();ctx.arc(-w*.9+Math.cos(i*.45)*w+2,Math.sin(i*.45)*w,1.4,0,TAU);ctx.fill()}}break;
   case'spear':ctx.rotate(a);ctx.strokeStyle='#8a5a2b';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-16,0);ctx.lineTo(5,0);ctx.stroke();ctx.fillStyle='#dfe6f1';ctx.beginPath();ctx.moveTo(12,0);ctx.lineTo(4,-3);ctx.lineTo(4,3);ctx.fill();break;
   case'pellet':ctx.fillStyle='#ffd27a';ctx.beginPath();ctx.arc(0,0,2.6,0,TAU);ctx.fill();break;
