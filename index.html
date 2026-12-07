@@ -275,11 +275,12 @@ function canSee(v,t){if(!t||t.dead)return false;if(!v||v.team===t.team)return tr
 function enemiesOf(i){const t=G.pl[i].team;return G.pl.filter(q=>!q.dead&&q.team!==t)}
 function nearestEnemy(i,vis){const p=G.pl[i];let b=null,bd=1e9;for(const q of enemiesOf(i)){if(vis&&!canSee(p,q))continue;const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<bd){bd=d;b=q}}return b}
 function aliveTeams(){return[...new Set(G.pl.filter(q=>!q.dead).map(q=>q.team))]}
-function fx(k,x,y,o){G.fx.push(Object.assign({id:++FXID,k,x,y,t:0,life:{num:.8,swing:.2,boom:.7,blk:.25,go:.8,slam:.35,hit:.3,muz:.1,crack:4,wave:.4,tp:.5,lbl:1,heal:.8,splash:.4,ko:.6}[k]||.5},o))}
+function fx(k,x,y,o){G.fx.push(Object.assign({id:++FXID,k,x,y,t:0,life:{shatter:.5,num:.8,swing:.2,boom:.7,blk:.25,go:.8,slam:.35,hit:.3,muz:.1,crack:4,wave:.4,tp:.5,lbl:1,heal:.8,splash:.4,ko:.6}[k]||.5},o))}
 function boomFx(x,y,r){fx('boom',x,y,{r,s:rand()*10})}
 function kill(t){t.dead=true;t.hp=0;fx('boom',t.x,t.y,{r:6,s:rand()*10});const at=aliveTeams();if(at.length<=1&&G.ph==='fight'){G.ph='end';G.cd=2.4;G.win=at.length?at[0]:-1;if(G.win>=0)G.sc[G.win]++}}
-function hurt(o,ti,dmg,sx,sy){const a=G.pl[o],t=G.pl[ti];if(G.ph!=='fight'||!t||t.dead||t.jump||t.team===a.team)return;let v=dmg*CH[a.c].a/CH[t.c].d;
+function hurt(o,ti,dmg,sx,sy,nb){const a=G.pl[o],t=G.pl[ti];if(G.ph!=='fight'||!t||t.dead||t.jump||t.team===a.team)return;let v=dmg*CH[a.c].a/CH[t.c].d;
   if(WP[t.w].id==='shield'&&t.am>=1&&Math.abs(adiff(Math.atan2(sy-t.y,sx-t.x),t.face))<PI/3){v*=.6;fx('blk',t.x,t.y,{a:t.face})}
+  if(t.frz>0&&!nb){v+=300;t.frz=0;t.stun=0;fx('shatter',t.x,t.y,{s:rand()*10})}
   if(t.drN>0)v*=.7;v=Math.round(v);t.hp=Math.max(0,t.hp-v);t.since=0;t.hitCd=.12;t.rev=Math.max(t.rev,1);const big=v>=600?1:0;fx('num',t.x,t.y,{txt:String(v),o,ti,big});fx('hit',t.x,t.y,{a:Math.atan2(t.y-sy,t.x-sx),big,s:rand()*10,o,ti});
   if(t.hp<=0)kill(t)}
 function envHurt(t,v,ek){if(G.ph!=='fight'||t.dead)return;t.hp=Math.max(0,t.hp-v);fx('num',t.x,t.y,{txt:String(v),o:-1,ti:t.i,env:1,ek});if(t.hp<=0)kill(t)}
@@ -332,7 +333,7 @@ function fire(p,a,dd){const w=WP[p.w];if(p.dead||p.am<1||p.atkCd>0||p.dash>0||p.
 function upP(p,dt){if(p.dead)return;const w=WP[p.w],I=p.inp,ens=enemiesOf(p.i);
   if(p.frz>0)p.frz-=dt;
   if(p.stun>0){p.stun-=dt;I.fire=null;I.swap=0}
-  if(p.psn>0){p.psn-=dt;p.psnTk-=dt;if(p.psnTk<=0){p.psnTk=.25;hurt(p.psnO,p.i,70,p.x,p.y);if(p.dead)return}}
+  if(p.psn>0){p.psn-=dt;p.psnTk-=dt;if(p.psnTk<=0){p.psnTk=.25;hurt(p.psnO,p.i,70,p.x,p.y,1);if(p.dead)return}}
   if(I.swap){I.swap=0;if(w.id==='kunai'&&p.swapCd<=0){p.km^=1;p.swapCd=3}}
   if(I.fire){const f=I.fire;I.fire=null;fire(p,f.a,f.d)}
   p.rlD=Math.max(0,(p.rlD||0)-dt);if(p.am<w.am){if(p.rlD<=0)p.rt+=dt;if(p.rt>=w.rl){p.am++;p.rt=0}}else p.rt=0;
@@ -581,6 +582,7 @@ function drawFx(){const upW=flip?1:-1;for(const f of G.fx){const k=f.t/f.life;
   else if(f.k==='splash'){ctx.strokeStyle=`rgba(110,255,160,${1-k})`;ctx.lineWidth=1+5*(1-k);ctx.beginPath();ctx.arc(f.x,f.y,(f.r+R*.5)*(.5+.6*k),0,TAU);ctx.stroke()}
   else if(f.k==='tp'){ctx.save();ctx.globalAlpha=1-k;ctx.strokeStyle='#c79bff';ctx.lineWidth=3;for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(f.x,f.y,8+k*30+i*6,k*6+i,k*6+i+2.5);ctx.stroke()}ctx.restore()}
   else if(f.k==='lbl')T(f.x,f.y+upW*(R+60+k*12),f.txt,Math.round(26*(1+.35*Math.max(0,1-k*5))),'#ffd23f');
+  else if(f.k==='shatter'){for(let i=0;i<10;i++){const an=(f.s||0)+i*.63,d=8+k*42;ctx.fillStyle=`rgba(200,240,255,${1-k})`;ctx.save();ctx.translate(f.x+Math.cos(an)*d,f.y+Math.sin(an)*d);ctx.rotate(an+k*4);ctx.fillRect(-4,-2,8,4);ctx.restore()}}
   else if(f.k==='heal')T(f.x,f.y+upW*(R+30+k*36),f.txt,16,'#5dff8f');
   else if(f.k==='blk'){ctx.strokeStyle=`rgba(120,200,255,${1-k})`;ctx.lineWidth=5;ctx.beginPath();ctx.arc(f.x,f.y,R+12,f.a-1,f.a+1);ctx.stroke()}}}
 function drawCracks(){for(const f of G.fx){if(f.k!=='crack')continue;const al=Math.min(1,(f.life-f.t)/1.2)*.8,sd=f.s||0;ctx.save();ctx.globalAlpha=al;ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.arc(f.x,f.y,f.r*.5,0,TAU);ctx.fill();ctx.strokeStyle='rgba(18,14,22,.85)';ctx.lineCap='round';ctx.lineJoin='round';
