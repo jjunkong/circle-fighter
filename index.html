@@ -222,7 +222,7 @@ const WP=[
 {id:'portal',n:'포탈건',d:'멀리 쏴서 포탈 · 적은 순간이동+피해, 나는 포탈 사이 이동',am:3,rl:1.5,rg:450},
 {id:'trident',n:'삼지창',d:'찌르면 파도가 밀려 나가 적을 밀어냄 · 지나간 자리 물웅덩이는 적을 느리게',am:3,rl:1.7,rg:260},
 {id:'mine',n:'지뢰',d:'던져서 설치 · 1초 뒤 숨겨지고 적이 밟으면 폭발 · 최대 3개',am:3,rl:1.6,rg:260},
-{id:'icicle',n:'고드름',d:'중거리 고드름 · 맞으면 2초 얼어붙음 · 얼린 뒤 5초는 다시 안 얼음',am:3,rl:1.2,rg:380},
+{id:'icicle',n:'고드름',d:'중거리 고드름 · 맞으면 2초 얼어붙음 · 얼린 뒤 3초는 다시 안 얼음',am:3,rl:1.2,rg:380},
 {id:'drill',n:'드릴',d:'주변 땅에 충격파 3번 · 밀쳐냄 · 쓰는 동안 빨라짐',am:3,rl:1.6,rg:115}];
 WP.forEach(w=>w.rl=+(w.rl*1.5).toFixed(2));WP.find(w=>w.id==='cannon').rl=3.2;WP.find(w=>w.id==='hammer').rl=3;WP.find(w=>w.id==='xbow').rl=3.8;WP.sort((a,b)=>a.n<b.n?-1:a.n>b.n?1:0);
 const DF=[{react:.6,err:.42,dodge:.1,fcd:1.4,lead:0},{react:.33,err:.18,dodge:.45,fcd:.8,lead:.5},{react:.14,err:.06,dodge:.85,fcd:.42,lead:1}];
@@ -356,7 +356,7 @@ function renderSel(){
 }
 $('#sback').onclick=()=>{if(mode==='ai')show('diff');else leaveRoom()};
 $('#go').onclick=()=>{
-  if(mode==='ai'){const rc=Math.floor(rand()*CH.length),rw=Math.floor(rand()*WP.length);const mw=pickW();newMatch([{c:sel.c,w:mw,sk:skIdx(),ws:wsFor(mw)},{c:rc,w:rw,sk:Math.random()<.4?1+Math.floor(Math.random()*(SK.length-1)):0,ws:aiWs(rw)}],pickMap());G.rmap=sel.m<0;me=0;flip=false;show('game');return}
+  if(mode==='ai'){startAI();return}
   if(pres.pick&&pres.pick.r){setPres({pick:Object.assign({},pres.pick,{r:0})});$('#go').textContent='준비 완료';$('#go').classList.remove('red');$('#selst').textContent='다시 고르고 준비 완료를 눌러 주세요';return}
   const mw=pickW();setPres({pick:{c:sel.c,w:mw,sk:skIdx(),ws:wsFor(mw),r:1,mid:role==='host'?hostMid:guestMid}});$('#go').disabled=false;$('#go').textContent='준비 취소';$('#go').classList.add('red');$('#selst').textContent='다른 플레이어를 기다리는 중…';
   if(role==='host')tryStart();
@@ -400,6 +400,7 @@ function freeSpot(){for(let i=0;i<60;i++){const x=40+rand()*(W-80),y=40+rand()*(
 function landAt(sx,sy,tx,ty){for(let k=20;k>=0;k--){const x=sx+(tx-sx)*k/20,y=sy+(ty-sy)*k/20;if(!blocked(x,y,R))return[x,y]}return[sx,sy]}
 function lobTo(p,c,s,dd,mn,mx){const ds=Math.max(mn,Math.min(mx,dd||200));return[Math.max(20,Math.min(W-20,p.x+c*ds)),Math.max(20,Math.min(H-20,p.y+s*ds))]}
 function makePortal(o,x,y,vx,vy){const vl=Math.hypot(vx||0,vy||0)||1;for(let k=0;k<40&&blocked(x,y,R+2);k++){x-=(vx||0)/vl*4;y-=(vy||0)/vl*4}const mine=G.zn.filter(z=>z.k==='portal'&&z.o===o&&!z.dead);if(mine.length>=2)mine[0].dead=1;G.zn.push({k:'portal',o,x,y,r:24,t:0,T:8});fx('tp',x,y,{})}
+function startAI(){const rc=Math.floor(rand()*CH.length),rw=Math.floor(rand()*WP.length);const mw=pickW();newMatch([{c:sel.c,w:mw,sk:skIdx(),ws:wsFor(mw)},{c:rc,w:rw,sk:Math.random()<.4?1+Math.floor(Math.random()*(SK.length-1)):0,ws:aiWs(rw)}],pickMap());G.rmap=sel.m<0;me=0;flip=false;show('game')}
 function pickW(){return sel.w<0?Math.floor(rand()*WP.length):sel.w}
 function pickMap(){return sel.m<0?Math.floor(rand()*MAPS.length):sel.m}
 function rangeOf(p){const w=WP[p.w];return w.id==='kunai'?(p.km?380:62):w.rg}
@@ -484,7 +485,7 @@ function step(dt){
         if(ed<R+q.r){
           if(q.ex){explode(q);q.dead=1;done=true;break}
           if(q.port){hurt(q.o,e.i,q.dmg,q.x,q.y);e.tpCd=1.2;makePortal(q.o,e.x,e.y,q.vx,q.vy);q.dead=1;done=true;break}
-          const wf=e.frz>0;hurt(q.o,e.i,q.fall?Math.round(q.dmg*(.45+.55*Math.max(0,q.d)/q.rg0)):q.dmg,q.x-q.vx*.05,q.y-q.vy*.05);if(KB[q.k])kb(e,q.vx,q.vy,KB[q.k],.12,-1);if(q.frz&&!e.dead&&!wf&&!(e.frzImm>0)){e.stun=Math.max(e.stun||0,2);e.frz=2;e.frzImm=5}
+          const wf=e.frz>0;hurt(q.o,e.i,q.fall?Math.round(q.dmg*(.45+.55*Math.max(0,q.d)/q.rg0)):q.dmg,q.x-q.vx*.05,q.y-q.vy*.05);if(KB[q.k])kb(e,q.vx,q.vy,KB[q.k],.12,-1);if(q.frz&&!e.dead&&!wf&&!(e.frzImm>0)){e.stun=Math.max(e.stun||0,2);e.frz=2;e.frzImm=3}
           if(q.bm||q.pc){q.hits.push(e.i,1)}else{q.dead=1;done=true;break}}}
         if(done)continue}
       if(q.k==='shield'&&q.d>0&&(q.bn||0)<2&&blocked(q.x,q.y,2)){q.x=px;q.y=py;const bx=blocked(px+q.vx*dt,py,2),by=blocked(px,py+q.vy*dt,2);if(bx||!by)q.vx=-q.vx;if(by||!bx)q.vy=-q.vy;q.bn=(q.bn||0)+1;q.d=q.bn===1?480:300;continue}
@@ -840,7 +841,7 @@ function guestSmooth(dt,mx,my){if(!G||!G.pl)return;const k=Math.min(1,dt*14);
 function showRes(){const mt=G.pl[me].team,won=G.sc[mt]>=2;if(!G.paid){G.paid=1;const g=won?100:20;SH.coin+=g;saveSH();$('#rcoin').textContent='🪙 +'+g+'  (보유 '+SH.coin+')'}$('#rt').textContent=won?'YOU WON':'YOU LOST';$('#rt').style.color=won?'#ffc83d':'#ff4058';const others=G.sc.map((v,t)=>t).filter(t=>t!==mt);$('#rsc').textContent=others.length===1?G.sc[mt]+' : '+G.sc[others[0]]:'나 '+G.sc[mt]+' · '+others.map(t=>'P'+(G.pl.find(p=>p.team===t).i+1)+' '+G.sc[t]).join(' · ');
   $('#again').hidden=mode==='guest';$('#again').textContent=mode==='ai'?'계속 대전':'다시 대결';$('#repick').hidden=mode!=='ai';$('#tomenu').hidden=mode==='ai';$('#rnote').textContent=mode==='guest'?'방장이 "다시 대결"을 누르면 캐릭터 선택으로 넘어가요.':'';show('res')}
 $('#repick').onclick=()=>enterSel();
-$('#again').onclick=()=>{if(mode==='ai'){const cfg=[G.cfg[0],{c:Math.floor(rand()*CH.length),w:Math.floor(rand()*WP.length)}];newMatch(cfg,pickMap());G.rmap=sel.m<0;me=0;flip=false;show('game')}else{hostMid++;setPres({stage:'sel',mid:hostMid,pick:null,snap:null});enterSel()}};
+$('#again').onclick=()=>{if(mode==='ai')startAI();else{hostMid++;setPres({stage:'sel',mid:hostMid,pick:null,snap:null});enterSel()}};
 $('#tomenu').onclick=()=>{if(mode==='ai'){G=null;show('menu')}else leaveRoom()};
 
 /* ---------- multiplayer ---------- */
