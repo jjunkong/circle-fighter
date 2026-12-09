@@ -168,7 +168,7 @@ h1,h2,h3{font-family:'Black Han Sans',sans-serif;font-weight:400;margin:0}
 
 <div id="shop" hidden>
   <div class="top" style="width:min(100vw,560px)"><button class="back" id="shopx">←</button><h2>상점</h2><span class="coin">🪙 <span id="coinv2">0</span></span></div>
-  <p class="note">모든 아이템은 겉모습만 바뀌고 능력치는 그대로예요. 승리 100 · 패배 20 코인</p>
+  <p class="note">겉모습만 바뀌고 능력치는 그대로예요. 꾸미기와 무기 스킨은 하나만 장착돼요. 승리 100 · 패배 20 코인</p>
   <div class="stabs"><button id="tab0" class="on">꾸미기</button><button id="tab1">무기 스킨</button></div>
   <div class="sgrid" id="sgrid"></div>
 </div>
@@ -334,11 +334,11 @@ function renderShop(){const g=$('#sgrid');g.innerHTML='';$('#tab0').classList.to
     if(sub){const w=document.createElement('div');w.className='wn';w.textContent=sub;d.append(w)}const nm=document.createElement('div');nm.textContent=name;const pr=document.createElement('div');pr.className='pr';pr.textContent=price;d.append(nm,pr);d.onclick=click;g.append(d)};
   const buy=(id,n,pz)=>{if(SH.coin<pz)return false;if(!confirm(n+'을(를) '+pz+' 코인에 살까요?'))return false;SH.coin-=pz;SH.own.push(id);return true};
   const after=()=>{saveSH();renderShop();if(mode!=='ai'&&pres.pick&&pres.pick.r)setPres({pick:Object.assign({},pres.pick,{sk:skIdx(),ws:wsFor(pres.pick.w)})})};
-  if(!shopTab)SK.forEach((k,i)=>{const own=SH.own.includes(k.id);mk(SH.sk===k.id,!own&&SH.coin<k.p,c=>{c.translate(36,47);c.scale(1.1,1.1);prevChar(c,{c:sel.c,sk:i,face:PI/2,ws:0})},k.n,'',SH.sk===k.id?'장착 중':own?'장착하기':'🪙 '+k.p,
-    ()=>{if(own)SH.sk=k.id;else if(buy(k.id,k.n,k.p))SH.sk=k.id;else return;after()})});
+  if(!shopTab)SK.forEach((k,i)=>{const own=SH.own.includes(k.id);mk(SH.sk===k.id,!own&&SH.coin<k.p,c=>{c.translate(36,47);c.scale(1.1,1.1);prevChar(c,{x:0,y:0,c:sel.c,sk:i,face:PI/2,ws:0})},k.n,'',SH.sk===k.id?'장착 중':own?'장착하기':'🪙 '+k.p,
+    ()=>{if(own)SH.sk=k.id;else if(buy(k.id,k.n,k.p))SH.sk=k.id;else return;if(k.id!=='none')SH.ws={};after()})});
   else WS.forEach((k,i)=>{if(!k)return;const wi=WP.findIndex(w=>w.id===k.w),own=SH.own.includes(k.id),on=SH.ws[k.w]===i&&own;
-    mk(on,!own&&SH.coin<k.p,c=>{c.translate(30,44);c.scale(.95,.95);prevChar(c,{c:sel.c,sk:0,face:.35,ws:i,w:wi,am:3,km:0,spin:0,nrk:12,i:-1})},k.n,WP[wi].n,on?'장착 중':own?'장착하기':'🪙 '+k.p,
-    ()=>{if(own)SH.ws[k.w]=on?0:i;else if(buy(k.id,k.n,k.p))SH.ws[k.w]=i;else return;after()})})}
+    mk(on,!own&&SH.coin<k.p,c=>{c.translate(30,44);c.scale(.95,.95);prevChar(c,{x:0,y:0,c:sel.c,sk:0,face:.35,ws:i,w:wi,am:3,km:0,spin:0,nrk:12,i:-1})},k.n,WP[wi].n,on?'장착 중':own?'장착하기':'🪙 '+k.p,
+    ()=>{if(own)SH.ws[k.w]=on?0:i;else if(buy(k.id,k.n,k.p))SH.ws[k.w]=i;else return;if(SH.ws[k.w])SH.sk='none';after()})})}
 $('#tab0').onclick=()=>{shopTab=0;renderShop()};$('#tab1').onclick=()=>{shopTab=1;renderShop()};
 $('#shopb').onclick=()=>{saveSH();renderShop();$('#shop').hidden=false};$('#shopx').onclick=()=>{$('#shop').hidden=true};
 function enterSel(){saveSH();show('sel');$('#go').disabled=false;$('#go').classList.remove('red');$('#go').textContent=mode==='ai'?'대결 시작':'준비 완료';$('#selst').textContent=mode==='ai'?'':'다른 플레이어가 고르는 중…';renderSel()}
