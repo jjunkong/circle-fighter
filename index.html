@@ -165,7 +165,7 @@ h1,h2,h3{font-family:'Black Han Sans',sans-serif;font-weight:400;margin:0}
 
 <div id="shop" hidden>
   <div class="top" style="width:min(100vw,560px)"><button class="back" id="shopx">←</button><h2>상점</h2><span class="coin">🪙 <span id="coinv2">0</span></span></div>
-  <p class="note">꾸미기 아이템은 능력치에 영향이 없어요. 승리 60 · 패배 20 코인</p>
+  <p class="note">꾸미기 아이템은 능력치에 영향이 없어요. 승리 100 · 패배 20 코인</p>
   <div class="sgrid" id="sgrid"></div>
 </div>
 <section id="res" class="scr" hidden>
@@ -736,7 +736,7 @@ function guestSmooth(dt,mx,my){if(!G||!G.pl)return;const k=Math.min(1,dt*14);
       const e=Math.hypot(p.tx-p.x,p.ty-p.y);if(e>90){p.x=p.tx;p.y=p.ty}else{const c=Math.min(1,dt*(l>.05&&!TH.ice?1.2:9));p.x+=(p.tx-p.x)*c;p.y+=(p.ty-p.y)*c}}
     else{p.x+=(p.tx-p.x)*k;p.y+=(p.ty-p.y)*k}}
   for(const q of G.pr){q.x+=q.vx*q.sp*dt;q.y+=q.vy*q.sp*dt}for(const z of G.zn)if(z.T)z.t=Math.min(z.T,z.t+dt)}
-function showRes(){const mt=G.pl[me].team,won=G.sc[mt]>=2;if(!G.paid){G.paid=1;const g=won?60:20;SH.coin+=g;saveSH();$('#rcoin').textContent='🪙 +'+g+'  (보유 '+SH.coin+')'}$('#rt').textContent=won?'YOU WON':'YOU LOST';$('#rt').style.color=won?'#ffc83d':'#ff4058';const others=G.sc.map((v,t)=>t).filter(t=>t!==mt);$('#rsc').textContent=others.length===1?G.sc[mt]+' : '+G.sc[others[0]]:'나 '+G.sc[mt]+' · '+others.map(t=>'P'+(G.pl.find(p=>p.team===t).i+1)+' '+G.sc[t]).join(' · ');
+function showRes(){const mt=G.pl[me].team,won=G.sc[mt]>=2;if(!G.paid){G.paid=1;const g=won?100:20;SH.coin+=g;saveSH();$('#rcoin').textContent='🪙 +'+g+'  (보유 '+SH.coin+')'}$('#rt').textContent=won?'YOU WON':'YOU LOST';$('#rt').style.color=won?'#ffc83d':'#ff4058';const others=G.sc.map((v,t)=>t).filter(t=>t!==mt);$('#rsc').textContent=others.length===1?G.sc[mt]+' : '+G.sc[others[0]]:'나 '+G.sc[mt]+' · '+others.map(t=>'P'+(G.pl.find(p=>p.team===t).i+1)+' '+G.sc[t]).join(' · ');
   $('#again').hidden=mode==='guest';$('#again').textContent=mode==='ai'?'계속 대전':'다시 대결';$('#repick').hidden=mode!=='ai';$('#tomenu').hidden=mode==='ai';$('#rnote').textContent=mode==='guest'?'방장이 "다시 대결"을 누르면 캐릭터 선택으로 넘어가요.':'';show('res')}
 $('#repick').onclick=()=>enterSel();
 $('#again').onclick=()=>{if(mode==='ai'){const cfg=[G.cfg[0],{c:Math.floor(rand()*CH.length),w:Math.floor(rand()*WP.length)}];newMatch(cfg,pickMap());G.rmap=sel.m<0;me=0;flip=false;show('game')}else{hostMid++;setPres({stage:'sel',mid:hostMid,pick:null,snap:null});enterSel()}};
