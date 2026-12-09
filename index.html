@@ -183,7 +183,7 @@ const WP=[
 {id:'bow',n:'활',d:'화살 3발 일직선 빠른 연사 · 장전 빠름',am:3,rl:1.1,rg:520},
 {id:'xbow',n:'석궁',d:'화살 1발 · 활보다 큰 대미지',am:3,rl:2.0,rg:560},
 {id:'cannon',n:'대포',d:'느린 포탄 · 폭발 · 장전 김 · 두 방은 버팀',am:1,rl:3.2,rg:460},
-{id:'flail',n:'철퇴',d:'제자리 회전 · 원 안 전체 피해 · 도는 쇠공에 닿은 투사체는 막음',am:3,rl:1.6,rg:120},
+{id:'flail',n:'철퇴',d:'짧게 돌진하며 회전 · 원 안 전체 피해 · 도는 쇠공에 닿은 투사체는 막음',am:3,rl:1.6,rg:120},
 {id:'katana',n:'방망이',d:'120° 휘두르기 · 끝에 맞으면 강함',am:3,rl:1.2,rg:90},
 {id:'axe',n:'도끼',d:'도끼 2개로 양쪽에서 공격 · 가운데에 맞으면 두 날 모두 적중',am:3,rl:1.5,rg:80},
 {id:'dagger',n:'단검',d:'짧게 돌진하며 잽',am:3,rl:1.3,rg:160},
@@ -309,7 +309,7 @@ function fire(p,a,dd){const w=WP[p.w];if(p.dead||p.am<1||p.atkCd>0||p.dash>0||p.
   case'bow':p.burst=[0,.08,.16].map(t=>({t,a,k:'arrow'}));break;
   case'xbow':proj(p,'bolt',a,950,560,1000,9);break;
   case'cannon':proj(p,'ball',a,420,460,1000,13).ex=60;break;
-  case'flail':p.spin=1.1;p.th=a;p.ftkA=[];break;
+  case'flail':p.spin=1.1;p.th=a;p.ftkA=[];p.dash=.15;p.dk='flail';p.dvx=c*350;p.dvy=s*350;break;
   case'katana':arc(p,a,88,PI*2/3,d=>d>60?680:430);break;
   case'axe':arc(p,a-.5,78,PI/2,()=>510);arc(p,a+.5,78,PI/2,()=>510);break;
   case'dagger':p.dash=.15;p.dk='dagger';p.dHit=[];p.dvx=c*870;p.dvy=s*870;fx('swing',p.x,p.y,{a,r:48,w:PI*.6});break;
