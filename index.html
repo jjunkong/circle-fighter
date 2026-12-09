@@ -259,7 +259,7 @@ $$('[data-lv]').forEach(b=>b.onclick=()=>{lvl=+b.dataset.lv;mode='ai';me=0;flip=
 
 /* ---------- selection ---------- */
 const SK=[{id:'none',n:'기본',p:0},{id:'ribbon',n:'리본',p:100},{id:'cat',n:'고양이 귀',p:150},{id:'horn',n:'악마 뿔',p:200},{id:'leaf',n:'새싹',p:200},{id:'crown',n:'왕관',p:300},{id:'shades',n:'선글라스',p:250},{id:'magic',n:'마술사 모자',p:350},{id:'halo',n:'천사 고리',p:400},{id:'party',n:'파티 모자',p:400},{id:'aura',n:'무지개 오라',p:700}];
-let SH={coin:0,own:['none'],sk:'none'};try{Object.assign(SH,JSON.parse(localStorage.getItem('cf-shop')||'{}'))}catch(_){}
+let SH={coin:0,own:['none'],sk:'none'};try{Object.assign(SH,JSON.parse(localStorage.getItem('cf-shop')||'{}'))}catch(_){}if(!SH.st){SH.st=1;SH.coin=Math.max(SH.coin,100000);try{localStorage.setItem('cf-shop',JSON.stringify(SH))}catch(_){}}
 function saveSH(){try{localStorage.setItem('cf-shop',JSON.stringify(SH))}catch(_){}$('#coinv').textContent=SH.coin;$('#coinv2').textContent=SH.coin}
 function skIdx(){const i=SK.findIndex(k=>k.id===SH.sk);return i<0?0:i}
 function drawSkin(c,sk,x,y,fl,col){const k=SK[sk]&&SK[sk].id;if(!k||k==='none')return;const t=performance.now()/1000;c.save();c.translate(x,y);if(fl)c.rotate(PI);
