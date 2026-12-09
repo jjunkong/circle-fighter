@@ -254,7 +254,7 @@ $('#b1').onclick=()=>show('diff');
 $$('[data-lv]').forEach(b=>b.onclick=()=>{lvl=+b.dataset.lv;mode='ai';me=0;flip=false;enterSel()});
 
 /* ---------- selection ---------- */
-const SK=[{id:'none',n:'기본',p:0},{id:'ribbon',n:'리본',p:100},{id:'cat',n:'고양이 귀',p:150},{id:'horn',n:'악마 뿔',p:200},{id:'leaf',n:'새싹',p:200},{id:'crown',n:'왕관',p:300},{id:'halo',n:'천사 고리',p:400},{id:'party',n:'파티 모자',p:400},{id:'aura',n:'무지개 오라',p:700}];
+const SK=[{id:'none',n:'기본',p:0},{id:'ribbon',n:'리본',p:100},{id:'cat',n:'고양이 귀',p:150},{id:'horn',n:'악마 뿔',p:200},{id:'leaf',n:'새싹',p:200},{id:'crown',n:'왕관',p:300},{id:'magic',n:'마술사 모자',p:350},{id:'halo',n:'천사 고리',p:400},{id:'party',n:'파티 모자',p:400},{id:'aura',n:'무지개 오라',p:700}];
 let SH={coin:0,own:['none'],sk:'none'};try{Object.assign(SH,JSON.parse(localStorage.getItem('cf-shop')||'{}'))}catch(_){}
 function saveSH(){try{localStorage.setItem('cf-shop',JSON.stringify(SH))}catch(_){}$('#coinv').textContent=SH.coin;$('#coinv2').textContent=SH.coin}
 function skIdx(){const i=SK.findIndex(k=>k.id===SH.sk);return i<0?0:i}
@@ -266,12 +266,13 @@ function drawSkin(c,sk,x,y,fl,col){const k=SK[sk]&&SK[sk].id;if(!k||k==='none')r
   else if(k==='horn'){for(const sx of[-1,1]){c.fillStyle='#d62839';c.beginPath();c.moveTo(sx*5,5);c.quadraticCurveTo(sx*8,-6,sx*16,-12);c.quadraticCurveTo(sx*14,-2,sx*14,6);c.closePath();c.fill();c.stroke()}}
   else if(k==='leaf'){c.strokeStyle='#2f8f3f';c.lineWidth=2.5;c.beginPath();c.moveTo(0,4);c.lineTo(0,-8);c.stroke();c.lineWidth=1.5;c.strokeStyle='#0b0e1d';for(const sx of[-1,1]){c.fillStyle='#4be06a';c.beginPath();c.ellipse(sx*6,-10,7,4,sx*-.5,0,TAU);c.fill();c.stroke()}}
   else if(k==='crown'){c.fillStyle='#ffc83d';c.beginPath();c.moveTo(-12,4);c.lineTo(-13,-10);c.lineTo(-6,-3);c.lineTo(0,-13);c.lineTo(6,-3);c.lineTo(13,-10);c.lineTo(12,4);c.closePath();c.fill();c.stroke();c.fillStyle='#ff4058';c.beginPath();c.arc(0,-1,2.5,0,TAU);c.fill()}
+  else if(k==='magic'){c.rotate(-.12);c.fillStyle='#1a1a24';c.beginPath();c.ellipse(0,3,17,4.5,0,0,TAU);c.fill();c.stroke();RR(c,-10,-21,20,24,2);c.fill();c.stroke();c.fillStyle='#d62839';c.fillRect(-9,-2,18,4);c.fillStyle='rgba(255,255,255,.18)';c.fillRect(-7,-19,3,16);const tw=.6+.4*Math.sin(t*5);c.fillStyle=`rgba(255,230,120,${tw})`;c.beginPath();for(let q=0;q<8;q++){const r=q%2?1.6:4.5,an=q*PI/4;c.lineTo(13+Math.cos(an)*r,-20+Math.sin(an)*r)}c.closePath();c.fill()}
   else if(k==='halo'){const b=Math.sin(t*3)*1.5;c.strokeStyle='rgba(255,235,140,.95)';c.lineWidth=4;c.shadowColor='#fff3b0';c.shadowBlur=10;c.beginPath();c.ellipse(0,-10+b,13,4.5,0,0,TAU);c.stroke()}
   else if(k==='party'){c.rotate(.25);c.fillStyle='#3d8bff';c.beginPath();c.moveTo(-9,5);c.lineTo(0,-20);c.lineTo(9,5);c.closePath();c.fill();c.stroke();c.strokeStyle='#ffd93d';c.lineWidth=2.5;c.beginPath();c.moveTo(-6,-2);c.lineTo(5,-6);c.moveTo(-3,-10);c.lineTo(3,-12);c.stroke();c.fillStyle='#ff5fa2';c.strokeStyle='#0b0e1d';c.lineWidth=1.5;c.beginPath();c.arc(0,-21,3.5,0,TAU);c.fill();c.stroke()}
   c.restore()}
 function renderShop(){const g=$('#sgrid');g.innerHTML='';const col=CH[sel.c]?CH[sel.c].c:'#f2f4f8';
   SK.forEach((k,i)=>{const own=SH.own.includes(k.id),d=document.createElement('button');d.className='sit'+(SH.sk===k.id?' on':'')+(!own&&SH.coin<k.p?' lock':'');
-    const cv=document.createElement('canvas');cv.width=144;cv.height=144;const c=cv.getContext('2d');c.scale(2,2);c.translate(36,42);c.scale(1.2,1.2);c.fillStyle=col;c.beginPath();c.arc(0,0,R,0,TAU);c.fill();c.lineWidth=4;c.strokeStyle='#0b0e1d';c.stroke();c.fillStyle='#0b0e1d';c.beginPath();c.arc(-6,-2,2.6,0,TAU);c.arc(6,-2,2.6,0,TAU);c.fill();drawSkin(c,i,0,0,false,col);
+    const cv=document.createElement('canvas');cv.width=144;cv.height=144;const c=cv.getContext('2d');c.scale(2,2);c.translate(36,47);c.scale(1.1,1.1);c.fillStyle=col;c.beginPath();c.arc(0,0,R,0,TAU);c.fill();c.lineWidth=4;c.strokeStyle='#0b0e1d';c.stroke();c.fillStyle='#0b0e1d';c.beginPath();c.arc(-6,-2,2.6,0,TAU);c.arc(6,-2,2.6,0,TAU);c.fill();drawSkin(c,i,0,0,false,col);
     d.append(cv);const nm=document.createElement('div');nm.textContent=k.n;const pr=document.createElement('div');pr.className='pr';pr.textContent=SH.sk===k.id?'장착 중':own?'장착하기':'🪙 '+k.p;d.append(nm,pr);
     d.onclick=()=>{if(own){SH.sk=k.id}else if(SH.coin>=k.p){if(!confirm(k.n+'을(를) '+k.p+' 코인에 살까요?'))return;SH.coin-=k.p;SH.own.push(k.id);SH.sk=k.id}else return;saveSH();renderShop();if(mode!=='ai'&&pres.pick&&pres.pick.r)setPres({pick:Object.assign({},pres.pick,{sk:skIdx()})})};g.append(d)})}
 $('#shopb').onclick=()=>{saveSH();renderShop();$('#shop').hidden=false};$('#shopx').onclick=()=>{$('#shop').hidden=true};
