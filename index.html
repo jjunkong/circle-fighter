@@ -295,7 +295,7 @@ const wsId=p=>{const x=WS[(p&&p.ws)||0];return x?x.id:''},accOf=p=>{const x=WS[(
 function wsFor(w){const i=SH.ws[WP[w].id]||0;return WS[i]&&SH.own.includes(WS[i].id)?i:0}
 function aiWs(w){const c=[];WS.forEach((x,i)=>{if(x&&x.w===WP[w].id)c.push(i)});return c.length&&Math.random()<.35?c[Math.floor(Math.random()*c.length)]:0}
 const bodyCol=p=>accOf(p)==='snowman'?'#f4f8ff':CH[p.c].c;
-let shopTab=0;
+let shopTab=0,pendBuy='';
 function prevChar(c,p){const oc=ctx,of=flip;ctx=c;flip=false;try{ctx.fillStyle=bodyCol(p);ctx.beginPath();ctx.arc(0,0,R,0,TAU);ctx.fill();ctx.lineWidth=4;ctx.strokeStyle='#0b0e1d';ctx.stroke();
   const ac=accOf(p);if(ac)drawAcc(ctx,ac,0,0,p.face,false);else drawSkin(ctx,p.sk||0,0,0,false,bodyCol(p));eyes(p);if(p.w!=null)glyph(p)}finally{ctx=oc;flip=of}}
 function drawAcc(c,ac,x,y,f,fl){const t=performance.now()/1000,lf=fl?f+PI:f,ecx=Math.cos(lf)*R*.32,ecy=Math.sin(lf)*R*.32;c.save();c.translate(x,y);if(fl)c.rotate(PI);c.lineJoin='round';
@@ -332,14 +332,14 @@ function drawAcc(c,ac,x,y,f,fl){const t=performance.now()/1000,lf=fl?f+PI:f,ecx=
 function renderShop(){const g=$('#sgrid');g.innerHTML='';$('#tab0').classList.toggle('on',!shopTab);$('#tab1').classList.toggle('on',!!shopTab);
   const mk=(on,lock,draw,name,sub,price,click)=>{const d=document.createElement('button');d.className='sit'+(on?' on':'')+(lock?' lock':'');const cv=document.createElement('canvas');cv.width=144;cv.height=144;const c=cv.getContext('2d');c.scale(2,2);draw(c);d.append(cv);
     if(sub){const w=document.createElement('div');w.className='wn';w.textContent=sub;d.append(w)}const nm=document.createElement('div');nm.textContent=name;const pr=document.createElement('div');pr.className='pr';pr.textContent=price;d.append(nm,pr);d.onclick=click;g.append(d)};
-  const buy=(id,n,pz)=>{if(SH.coin<pz)return false;if(!confirm(n+'을(를) '+pz+' 코인에 살까요?'))return false;SH.coin-=pz;SH.own.push(id);return true};
+  const buy=(id,n,pz)=>{if(SH.coin<pz)return false;if(pendBuy!==id){pendBuy=id;renderShop();return false}pendBuy='';SH.coin-=pz;SH.own.push(id);return true};
   const after=()=>{saveSH();renderShop();if(mode!=='ai'&&pres.pick&&pres.pick.r)setPres({pick:Object.assign({},pres.pick,{sk:skIdx(),ws:wsFor(pres.pick.w)})})};
-  if(!shopTab)SK.forEach((k,i)=>{const own=SH.own.includes(k.id);mk(SH.sk===k.id,!own&&SH.coin<k.p,c=>{c.translate(36,47);c.scale(1.1,1.1);prevChar(c,{x:0,y:0,c:sel.c,sk:i,face:PI/2,ws:0})},k.n,'',SH.sk===k.id?'장착 중':own?'장착하기':'🪙 '+k.p,
+  if(!shopTab)SK.forEach((k,i)=>{const own=SH.own.includes(k.id);mk(SH.sk===k.id,!own&&SH.coin<k.p,c=>{c.translate(36,47);c.scale(1.1,1.1);prevChar(c,{x:0,y:0,c:sel.c,sk:i,face:PI/2,ws:0})},k.n,'',SH.sk===k.id?'장착 중':own?'장착하기':pendBuy===k.id?'한 번 더 누르면 구매':'🪙 '+k.p,
     ()=>{if(own)SH.sk=k.id;else if(buy(k.id,k.n,k.p))SH.sk=k.id;else return;if(k.id!=='none')SH.ws={};after()})});
   else WS.forEach((k,i)=>{if(!k)return;const wi=WP.findIndex(w=>w.id===k.w),own=SH.own.includes(k.id),on=SH.ws[k.w]===i&&own;
-    mk(on,!own&&SH.coin<k.p,c=>{c.translate(30,44);c.scale(.95,.95);prevChar(c,{x:0,y:0,c:sel.c,sk:0,face:.35,ws:i,w:wi,am:3,km:0,spin:0,nrk:12,i:-1})},k.n,WP[wi].n,on?'장착 중':own?'장착하기':'🪙 '+k.p,
+    mk(on,!own&&SH.coin<k.p,c=>{c.translate(30,44);c.scale(.95,.95);prevChar(c,{x:0,y:0,c:sel.c,sk:0,face:.35,ws:i,w:wi,am:3,km:0,spin:0,nrk:12,i:-1})},k.n,WP[wi].n,on?'장착 중':own?'장착하기':pendBuy===k.id?'한 번 더 누르면 구매':'🪙 '+k.p,
     ()=>{if(own)SH.ws[k.w]=on?0:i;else if(buy(k.id,k.n,k.p))SH.ws[k.w]=i;else return;if(SH.ws[k.w])SH.sk='none';after()})})}
-$('#tab0').onclick=()=>{shopTab=0;renderShop()};$('#tab1').onclick=()=>{shopTab=1;renderShop()};
+$('#tab0').onclick=()=>{shopTab=0;pendBuy='';renderShop()};$('#tab1').onclick=()=>{shopTab=1;pendBuy='';renderShop()};
 $('#shopb').onclick=()=>{saveSH();renderShop();$('#shop').hidden=false};$('#shopx').onclick=()=>{$('#shop').hidden=true};
 function enterSel(){saveSH();show('sel');$('#go').disabled=false;$('#go').classList.remove('red');$('#go').textContent=mode==='ai'?'대결 시작':'준비 완료';$('#selst').textContent=mode==='ai'?'':'다른 플레이어가 고르는 중…';renderSel()}
 function renderSel(){
