@@ -125,7 +125,8 @@ h1,h2,h3{font-family:'Black Han Sans',sans-serif;font-weight:400;margin:0}
 .selfoot{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(transparent,#0b0e1d 30%);padding:22px 12px calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center}
 #wpinfo{font-size:13px;color:#cfd6f5;text-align:center;min-height:20px;max-width:520px}
 #selst{font-size:13px;color:var(--gold);min-height:18px}
-.shopb{margin-left:auto;height:44px;padding:0 12px;border-radius:12px;border:0;background:#2b2f5a;color:#ffd84d;font:900 16px 'Noto Sans KR',sans-serif;display:flex;align-items:center;gap:6px;cursor:pointer}
+.coinb{margin-left:auto;color:#ffd84d;font:900 16px 'Noto Sans KR',sans-serif;padding:0 4px}
+.shopb{height:44px;padding:0 12px;border-radius:12px;border:0;background:#2b2f5a;color:#ffd84d;font:900 16px 'Noto Sans KR',sans-serif;display:flex;align-items:center;gap:6px;cursor:pointer}
 #shop{position:fixed;inset:0;background:#0b0e1d;z-index:50;display:flex;flex-direction:column;align-items:center;overflow-y:auto;padding:env(safe-area-inset-top) 0 calc(20px + env(safe-area-inset-bottom))}
 #shop[hidden]{display:none}
 #shop .coin{color:#ffd84d;font-weight:900;font-size:18px;margin-left:auto}
@@ -138,7 +139,7 @@ h1,h2,h3{font-family:'Black Han Sans',sans-serif;font-weight:400;margin:0}
 #rcoin{color:#ffd84d;font-weight:900;font-size:18px;min-height:24px;margin:4px 0 10px}
 </style>
 <section id="sel" class="scr" hidden>
-  <div class="top"><button class="back" id="sback">←</button><h2>캐릭터 · 무기</h2><button class="shopb" id="shopb">🛒 <span id="coinv">0</span></button></div>
+  <div class="top"><button class="back" id="sback">←</button><h2>캐릭터 · 무기</h2><span class="coinb">🪙 <span id="coinv">0</span></span><button class="shopb" id="shopb">🛒 상점</button></div>
   <h3>캐릭터</h3>
   <div class="chars" id="chars"></div>
   <div class="stat" id="cinfo"></div>
@@ -254,7 +255,7 @@ $('#b1').onclick=()=>show('diff');
 $$('[data-lv]').forEach(b=>b.onclick=()=>{lvl=+b.dataset.lv;mode='ai';me=0;flip=false;enterSel()});
 
 /* ---------- selection ---------- */
-const SK=[{id:'none',n:'기본',p:0},{id:'ribbon',n:'리본',p:100},{id:'cat',n:'고양이 귀',p:150},{id:'horn',n:'악마 뿔',p:200},{id:'leaf',n:'새싹',p:200},{id:'crown',n:'왕관',p:300},{id:'magic',n:'마술사 모자',p:350},{id:'halo',n:'천사 고리',p:400},{id:'party',n:'파티 모자',p:400},{id:'aura',n:'무지개 오라',p:700}];
+const SK=[{id:'none',n:'기본',p:0},{id:'ribbon',n:'리본',p:100},{id:'cat',n:'고양이 귀',p:150},{id:'horn',n:'악마 뿔',p:200},{id:'leaf',n:'새싹',p:200},{id:'crown',n:'왕관',p:300},{id:'shades',n:'선글라스',p:250},{id:'patch',n:'해적 안대',p:250},{id:'magic',n:'마술사 모자',p:350},{id:'halo',n:'천사 고리',p:400},{id:'party',n:'파티 모자',p:400},{id:'aura',n:'무지개 오라',p:700}];
 let SH={coin:0,own:['none'],sk:'none'};try{Object.assign(SH,JSON.parse(localStorage.getItem('cf-shop')||'{}'))}catch(_){}
 function saveSH(){try{localStorage.setItem('cf-shop',JSON.stringify(SH))}catch(_){}$('#coinv').textContent=SH.coin;$('#coinv2').textContent=SH.coin}
 function skIdx(){const i=SK.findIndex(k=>k.id===SH.sk);return i<0?0:i}
@@ -272,7 +273,7 @@ function drawSkin(c,sk,x,y,fl,col){const k=SK[sk]&&SK[sk].id;if(!k||k==='none')r
   c.restore()}
 function renderShop(){const g=$('#sgrid');g.innerHTML='';const col=CH[sel.c]?CH[sel.c].c:'#f2f4f8';
   SK.forEach((k,i)=>{const own=SH.own.includes(k.id),d=document.createElement('button');d.className='sit'+(SH.sk===k.id?' on':'')+(!own&&SH.coin<k.p?' lock':'');
-    const cv=document.createElement('canvas');cv.width=144;cv.height=144;const c=cv.getContext('2d');c.scale(2,2);c.translate(36,47);c.scale(1.1,1.1);c.fillStyle=col;c.beginPath();c.arc(0,0,R,0,TAU);c.fill();c.lineWidth=4;c.strokeStyle='#0b0e1d';c.stroke();c.fillStyle='#0b0e1d';c.beginPath();c.arc(-6,-2,2.6,0,TAU);c.arc(6,-2,2.6,0,TAU);c.fill();drawSkin(c,i,0,0,false,col);
+    const cv=document.createElement('canvas');cv.width=144;cv.height=144;const c=cv.getContext('2d');c.scale(2,2);c.translate(36,47);c.scale(1.1,1.1);c.fillStyle=col;c.beginPath();c.arc(0,0,R,0,TAU);c.fill();c.lineWidth=4;c.strokeStyle='#0b0e1d';c.stroke();c.fillStyle='#0b0e1d';c.beginPath();c.arc(-6,-2,2.6,0,TAU);c.arc(6,-2,2.6,0,TAU);c.fill();if(k.id==='shades')shades(c,0,-2,6);else if(k.id==='patch')patch(c,0,-2,6);drawSkin(c,i,0,0,false,col);
     d.append(cv);const nm=document.createElement('div');nm.textContent=k.n;const pr=document.createElement('div');pr.className='pr';pr.textContent=SH.sk===k.id?'장착 중':own?'장착하기':'🪙 '+k.p;d.append(nm,pr);
     d.onclick=()=>{if(own){SH.sk=k.id}else if(SH.coin>=k.p){if(!confirm(k.n+'을(를) '+k.p+' 코인에 살까요?'))return;SH.coin-=k.p;SH.own.push(k.id);SH.sk=k.id}else return;saveSH();renderShop();if(mode!=='ai'&&pres.pick&&pres.pick.r)setPres({pick:Object.assign({},pres.pick,{sk:skIdx()})})};g.append(d)})}
 $('#shopb').onclick=()=>{saveSH();renderShop();$('#shop').hidden=false};$('#shopx').onclick=()=>{$('#shop').hidden=true};
@@ -550,7 +551,9 @@ function drawW(c,id,o){
   case'hammer':L(-3,0,16,0,4,'#7a4a22');RR(c,13,-10,10,20,2);c.fillStyle='#9aa3b8';c.fill();c.strokeStyle='#3c4458';c.lineWidth=1.5;c.stroke();hand(0,0);break;
   }c.restore()}
 function eyes(p){const f=p.face,ox=Math.cos(f)*R*.32,oy=Math.sin(f)*R*.32,sp=R*.28;
-  for(const sg of[-1,1]){const ex=p.x+ox+sg*sp,ey=p.y+oy;ctx.fillStyle='#16182a';ctx.beginPath();ctx.ellipse(ex,ey,2.7,4.4,0,0,TAU);ctx.fill()}}
+  for(const sg of[-1,1]){const ex=p.x+ox+sg*sp,ey=p.y+oy;ctx.fillStyle='#16182a';ctx.beginPath();ctx.ellipse(ex,ey,2.7,4.4,0,0,TAU);ctx.fill()}const sid=SK[p.sk||0].id;if(sid==='shades')shades(ctx,p.x+ox,p.y+oy,sp);else if(sid==='patch')patch(ctx,p.x+ox,p.y+oy,sp)}
+function patch(c,cx,cy,sp){c.save();c.strokeStyle='#111';c.lineWidth=1.8;c.beginPath();c.moveTo(cx-sp-8,cy-10);c.lineTo(cx+sp+8,cy+4);c.stroke();c.fillStyle='#111';c.beginPath();c.ellipse(cx-sp,cy-.5,5.5,6.5,0,0,TAU);c.fill();c.fillStyle='#d4af37';c.beginPath();c.arc(cx-sp,cy-.5,1.4,0,TAU);c.fill();c.restore()}
+function shades(c,cx,cy,sp){c.save();c.fillStyle='#111';c.strokeStyle='#111';c.lineWidth=2;c.beginPath();c.moveTo(cx-sp,cy-2);c.lineTo(cx+sp,cy-2);c.stroke();for(const sg of[-1,1]){c.beginPath();RR(c,cx+sg*sp-5,cy-4.5,10,8,3);c.fill()}c.fillStyle='rgba(255,255,255,.45)';for(const sg of[-1,1]){c.fillRect(cx+sg*sp-3,cy-3,2.5,2)}c.restore()}
 function glyph(p){const id=WP[p.w].id,h=HOLD[id]||[R*.42,R*.88];ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.face);ctx.translate(h[0],h[1]);ctx.scale(1.35,1.35);drawW(ctx,id,{km:p.km,am:p.am,spin:p.spin>0,col:CH[p.c].c,rk:p.nrk,rot:p.face+(flip?PI:0)});ctx.restore()}
 function drawP(p,force){if(p.x===undefined||p.dead)return;if(!force&&!canSee(G.pl[me],p))return;const up=flip?1:-1,dn=-up,jh=p.jh||0,sc=1-jh/160;
   ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(p.x,p.y+dn*8,R*sc,R*.55*sc,0,0,TAU);ctx.fill();
