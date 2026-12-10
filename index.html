@@ -197,7 +197,7 @@ const CH=[
 {n:'옐로',t:'속도↑ 공격↓',c:'#ffd93d',a:90,d:100,s:110},
 {n:'퍼플',t:'속도↑ 방어↓',c:'#b36bff',a:100,d:90,s:110}];
 const WP=[
-{id:'glove',n:'글러브',d:'앞으로 빠르게 주먹 · 치면 1.2초 동안 가드를 올려 정면 공격 완전 방어',am:3,rl:.8,rg:62},
+{id:'glove',n:'글러브',d:'앞으로 빠르게 주먹 · 치면 2초 동안 가드 · 정면 공격 무적, 양옆(120° 안) 피해 절반',am:3,rl:.8,rg:62},
 {id:'shield',n:'방패',d:'던지는 방패 · 중거리 · 벽에 튕김 · 들고 있으면 정면 피해 30% 감소',am:3,rl:1.4,rg:420},
 {id:'kunai',n:'쿠나이',d:'근접 찌르기 ↔ 투척 전환 (가운데 버튼, 쿨다운 3초)',am:3,rl:1.0,rg:380},
 {id:'shuri',n:'수리검',d:'한 번에 3개를 부채꼴로 던짐',am:3,rl:1.5,rg:300},
@@ -384,7 +384,7 @@ function fx(k,x,y,o){G.fx.push(Object.assign({id:++FXID,k,x,y,t:0,life:{shatter:
 function boomFx(x,y,r){fx('boom',x,y,{r,s:rand()*10})}
 function kill(t){t.dead=true;t.hp=0;fx('boom',t.x,t.y,{r:6,s:rand()*10});const at=aliveTeams();if(at.length<=1&&G.ph==='fight'){G.ph='end';G.cd=2.4;G.win=at.length?at[0]:-1;if(G.win>=0)G.sc[G.win]++}}
 function hurt(o,ti,dmg,sx,sy,nb){const a=G.pl[o],t=G.pl[ti];if(G.ph!=='fight'||!t||t.dead||t.jump||t.team===a.team)return;let v=dmg*CH[a.c].a/CH[t.c].d;
-  if(WP[t.w].id==='glove'&&t.grd>0&&Math.abs(adiff(Math.atan2(sy-t.y,sx-t.x),t.face))<PI/3){fx('blk',t.x,t.y,{a:t.face});return}
+  if(WP[t.w].id==='glove'&&t.grd>0){const gd=Math.abs(adiff(Math.atan2(sy-t.y,sx-t.x),t.face));if(gd<PI/6){fx('blk',t.x,t.y,{a:t.face});return}if(gd<PI/3){v*=.5;fx('blk',t.x,t.y,{a:t.face})}}
   if(WP[t.w].id==='shield'&&t.am>=1&&Math.abs(adiff(Math.atan2(sy-t.y,sx-t.x),t.face))<PI/3){v*=.7;fx('blk',t.x,t.y,{a:t.face})}
   if(t.frz>0&&!nb){v+=400;t.frz=0;t.stun=0;fx('shatter',t.x,t.y,{s:rand()*10})}
 v=Math.round(v);t.hp=Math.max(0,t.hp-v);t.since=0;t.hitCd=.12;t.rev=Math.max(t.rev,1);const big=v>=600?1:0;fx('num',t.x,t.y,{txt:String(v),o,ti,big});fx('hit',t.x,t.y,{a:Math.atan2(t.y-sy,t.x-sx),big,s:rand()*10,o,ti});
@@ -427,7 +427,7 @@ function fire(p,a,dd){const w=WP[p.w];if(p.dead||p.am<1||p.atkCd>0||p.dash>0||p.
   case'spear':if((dd||0)<252)arc(p,a,110,.38,()=>750);else proj(p,'spear',a,650,420,700,7);break;
   case'shotgun':for(let k=0;k<7;k++){const q=proj(p,'pellet',a+(k-3)*.1+(rand()-.5)*.05,800,260,200,4);q.fall=1;q.rg0=260}break;
   case'whip':for(const e of arc(p,a,190,.42,d=>d>140?600:450)){const d=Math.hypot(e.x-p.x,e.y-p.y);if(d>R*2+20)kb(e,p.x-e.x,p.y-e.y,Math.min(160,d-R*2-10),.22,-1)}break;
-  case'glove':p.pch=.2;p.grd=1.2;p.face=a;p.aimT=.3;for(const e of arc(p,a,64,PI/2.4,()=>520))kb(e,e.x-p.x,e.y-p.y,30,.12,p.i);break;
+  case'glove':p.pch=.2;p.grd=2;p.face=a;p.aimT=.3;for(const e of arc(p,a,64,PI/2.4,()=>520))kb(e,e.x-p.x,e.y-p.y,30,.12,p.i);break;
   case'jet':p.jd=a;p.jv=Math.min(2.4,(p.jv||1)+.7);p.jb=.4;p.face=a;fx('swing',p.x,p.y,{a:a+PI,r:30,w:.6});break;
   case'fan':fx('wind',p.x,p.y,{a,r:175,w:1.05,s:rand()*10,life:.38});for(const e of arc(p,a,175,.95,()=>250,1))kb(e,e.x-p.x,e.y-p.y,70,.2,p.i);break;
   case'potion':{const[x,y]=lobTo(p,c,s,dd,70,320);G.zn.push({k:'potf',o:p.i,sx:p.x,sy:p.y,x,y,t:0,T:.6})}break;
