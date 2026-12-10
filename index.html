@@ -308,7 +308,7 @@ function drawAcc(c,ac,x,y,f,fl){const t=performance.now()/1000,lf=fl?f+PI:f,ecx=
   // face items
   c.save();c.translate(ecx,ecy);
   if(ac==='snowman'){c.save();c.translate(0,3);c.rotate(Math.cos(lf)>=0?.15:PI-.15);c.fillStyle='#ff8c1a';c.strokeStyle='#a4500a';c.lineWidth=1;c.beginPath();c.moveTo(0,-2.4);c.lineTo(11,0);c.lineTo(0,2.4);c.closePath();c.fill();c.stroke();c.restore()}
-  else if(ac==='santa'||ac==='zeus'){const bc=ac==='zeus'?'#eef1f6':'#fff';c.fillStyle=bc;c.strokeStyle='#b8c0cc';c.lineWidth=1;for(const[q,w,r]of[[-7,6,4.5],[0,7,5],[7,6,4.5],[-4,11,4.5],[4,11,4.5],[0,14,4]]){c.beginPath();c.arc(q,w,r,0,TAU);c.fill();c.stroke()}c.fillStyle=bc;c.fillRect(-8,4,16,7);if(ac==='santa'){c.fillStyle='#d62839';c.beginPath();c.arc(0,6.5,1.6,0,TAU);c.fill()}}
+  else if(ac==='santa'||ac==='zeus'){const bc=ac==='zeus'?'#eef1f6':'#fff';c.fillStyle=bc;c.strokeStyle='#b8c0cc';c.lineWidth=1;for(const[q,w,r]of[[-7,6,4.5],[0,7,5],[7,6,4.5],[-4,11,4.5],[4,11,4.5],[0,14,4]]){c.beginPath();c.arc(q,w,r,0,TAU);c.fill();c.stroke()}c.fillStyle=bc;c.fillRect(-8,4,16,7);}
   else if(ac==='chef'){c.strokeStyle='#3a2414';c.lineWidth=2.4;c.lineCap='round';for(const sg of[-1,1]){c.beginPath();c.moveTo(0,5);c.quadraticCurveTo(sg*5,3,sg*8,5.5);c.quadraticCurveTo(sg*10,7,sg*9,4);c.stroke()}}
   else if(ac==='pirate')patch(c,0,0,R*.28);
   else if(ac==='singer'){c.strokeStyle='#222';c.lineWidth=1.6;c.beginPath();c.moveTo(-R*.28-6,-1);c.quadraticCurveTo(-8,7,-1,6.5);c.stroke();c.fillStyle='#444';c.beginPath();c.arc(0,6.5,2,0,TAU);c.fill()}
