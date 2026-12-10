@@ -197,7 +197,7 @@ const CH=[
 {n:'옐로',t:'속도↑ 공격↓',c:'#ffd93d',a:90,d:100,s:110},
 {n:'퍼플',t:'속도↑ 방어↓',c:'#b36bff',a:100,d:90,s:110}];
 const WP=[
-{id:'shield',n:'방패',d:'던지는 방패 · 중거리 · 벽에 튕김 · 들고 있으면 정면 피해 40% 감소',am:3,rl:1.4,rg:300},
+{id:'shield',n:'방패',d:'던지는 방패 · 중거리 · 벽에 튕김 · 들고 있으면 정면 피해 30% 감소',am:3,rl:1.4,rg:420},
 {id:'kunai',n:'쿠나이',d:'근접 찌르기 ↔ 투척 전환 (가운데 버튼, 쿨다운 3초)',am:3,rl:1.0,rg:380},
 {id:'shuri',n:'수리검',d:'한 번에 3개를 부채꼴로 던짐',am:3,rl:1.5,rg:300},
 {id:'boom',n:'부메랑',d:'날아갔다 돌아오며 두 번 맞힐 수 있음',am:3,rl:2.2,rg:340},
@@ -217,7 +217,7 @@ const WP=[
 {id:'whip',n:'채찍',d:'길고 가는 휘두르기 · 맞으면 끌어옴 · 끝에 맞으면 강함',am:3,rl:2.0,rg:190},
 {id:'fan',n:'부채',d:'바람으로 밀어냄 · 벽에 부딪히면 추가 피해',am:3,rl:2.0,rg:175},
 {id:'potion',n:'물약',d:'던지면 2초 장판 · 닿은 적은 1초 독, 나와 아군은 회복',am:3,rl:1.6,rg:320},
-{id:'card',n:'카드',d:'2~A 무작위 카드 · 높을수록 강함 (300~800)',am:3,rl:1.3,rg:500},
+{id:'card',n:'카드',d:'2~A 무작위 카드 · 높을수록 강함 (400~900)',am:3,rl:1.3,rg:500},
 {id:'missile',n:'유도탄',d:'발사 후 조준 조이스틱으로 조종 · 폭발',am:1,rl:2.6,rg:650},
 {id:'portal',n:'포탈건',d:'멀리 쏴서 포탈 · 적은 순간이동+피해, 나는 포탈 사이 이동',am:3,rl:1.5,rg:450},
 {id:'trident',n:'삼지창',d:'찌르면 파도가 밀려 나가 적을 밀어냄 · 지나간 자리 물웅덩이는 적을 느리게',am:3,rl:1.7,rg:260},
@@ -384,7 +384,7 @@ function boomFx(x,y,r){fx('boom',x,y,{r,s:rand()*10})}
 function kill(t){t.dead=true;t.hp=0;fx('boom',t.x,t.y,{r:6,s:rand()*10});const at=aliveTeams();if(at.length<=1&&G.ph==='fight'){G.ph='end';G.cd=2.4;G.win=at.length?at[0]:-1;if(G.win>=0)G.sc[G.win]++}}
 function hurt(o,ti,dmg,sx,sy,nb){const a=G.pl[o],t=G.pl[ti];if(G.ph!=='fight'||!t||t.dead||t.jump||t.team===a.team)return;let v=dmg*CH[a.c].a/CH[t.c].d;
   if(WP[t.w].id==='shield'&&t.am>=1&&Math.abs(adiff(Math.atan2(sy-t.y,sx-t.x),t.face))<PI/3){v*=.7;fx('blk',t.x,t.y,{a:t.face})}
-  if(t.frz>0&&!nb){v+=300;t.frz=0;t.stun=0;fx('shatter',t.x,t.y,{s:rand()*10})}
+  if(t.frz>0&&!nb){v+=400;t.frz=0;t.stun=0;fx('shatter',t.x,t.y,{s:rand()*10})}
 v=Math.round(v);t.hp=Math.max(0,t.hp-v);t.since=0;t.hitCd=.12;t.rev=Math.max(t.rev,1);const big=v>=600?1:0;fx('num',t.x,t.y,{txt:String(v),o,ti,big});fx('hit',t.x,t.y,{a:Math.atan2(t.y-sy,t.x-sx),big,s:rand()*10,o,ti});
   if(t.hp<=0)kill(t)}
 function envHurt(t,v,ek){if(G.ph!=='fight'||t.dead)return;t.hp=Math.max(0,t.hp-v);fx('num',t.x,t.y,{txt:String(v),o:-1,ti:t.i,env:1,ek});if(t.hp<=0)kill(t)}
@@ -407,8 +407,8 @@ function rangeOf(p){const w=WP[p.w];return w.id==='kunai'?(p.km?380:62):w.rg}
 function fire(p,a,dd){const w=WP[p.w];if(p.dead||p.am<1||p.atkCd>0||p.dash>0||p.spin>0||p.flame>0||p.burst.length||p.jump||p.stun>0||p.drN>0)return;
   p.am--;p.atkCd=.35;p.rlD=.6;p.face=a;p.aimT=.6;p.rev=Math.max(p.rev,1);const c=Math.cos(a),s=Math.sin(a);
   switch(w.id){
-  case'shield':proj(p,'shield',a,720,300,560,11.5);break;
-  case'kunai':if(p.km===0)arc(p,a,62,PI/3,()=>900);else proj(p,'kunai',a,700,380,650,8);break;
+  case'shield':proj(p,'shield',a,720,420,560,11.5);break;
+  case'kunai':if(p.km===0)arc(p,a,62,PI/3,()=>750);else proj(p,'kunai',a,700,380,550,8);break;
   case'shuri':for(const da of[-.21,0,.21])proj(p,'shuri',a+da,620,300,380,9);break;
   case'boom':proj(p,'boom',a,520,340,600,7).bm=1;break;
   case'bow':p.burst=[0,.08,.16].map(t=>({t,a,k:'arrow'}));break;
@@ -427,7 +427,7 @@ function fire(p,a,dd){const w=WP[p.w];if(p.dead||p.am<1||p.atkCd>0||p.dash>0||p.
   case'whip':for(const e of arc(p,a,190,.42,d=>d>140?600:450)){const d=Math.hypot(e.x-p.x,e.y-p.y);if(d>R*2+20)kb(e,p.x-e.x,p.y-e.y,Math.min(160,d-R*2-10),.22,-1)}break;
   case'fan':for(const e of arc(p,a,175,.95,()=>250))kb(e,e.x-p.x,e.y-p.y,70,.2,p.i);break;
   case'potion':{const[x,y]=lobTo(p,c,s,dd,70,320);G.zn.push({k:'potf',o:p.i,sx:p.x,sy:p.y,x,y,t:0,T:.6})}break;
-  case'card':{const rk=p.nrk,q=proj(p,'card',a,760,500,Math.round(300+500*rk/12),12);q.rk=rk;p.nrk=Math.floor(rand()*13)}break;
+  case'card':{const rk=p.nrk,q=proj(p,'card',a,760,500,Math.round(400+500*rk/12),12);q.rk=rk;p.nrk=Math.floor(rand()*13)}break;
   case'missile':{const q=proj(p,'missile',a,330,1100,850,8);q.ex=42;q.guide=1}break;
   case'portal':{const q=proj(p,'portalb',a,800,450,400,8);q.port=1}break;
   case'drill':p.drN=3;p.drT=0;break;
@@ -484,7 +484,7 @@ function step(dt){
         if(lock>=0){if(q.hits[lock+1]===2&&ed>R+q.r){q.hits.splice(lock,2)}continue}
         if(ed<R+q.r){
           if(q.ex){explode(q);q.dead=1;done=true;break}
-          if(q.port){hurt(q.o,e.i,q.dmg,q.x,q.y);e.tpCd=1.2;makePortal(q.o,e.x,e.y,q.vx,q.vy);q.dead=1;done=true;break}
+          if(q.port){hurt(q.o,e.i,q.dmg,q.x,q.y);const hx=e.x,hy=e.y;if(!e.dead){const ot=G.zn.find(o=>!o.dead&&o.k==='portal'&&o.o===q.o);let[nx,ny]=ot?[ot.x,ot.y]:freeSpot();if(blocked(nx,ny,R))[nx,ny]=freeSpot();fx('tp',e.x,e.y,{});e.x=nx;e.y=ny;e.lx=nx;e.ly=ny;e.kbt=0;fx('tp',nx,ny,{})}e.tpCd=1.2;makePortal(q.o,hx,hy,q.vx,q.vy);q.dead=1;done=true;break}
           const wf=e.frz>0;hurt(q.o,e.i,q.fall?Math.round(q.dmg*(.45+.55*Math.max(0,q.d)/q.rg0)):q.dmg,q.x-q.vx*.05,q.y-q.vy*.05);if(KB[q.k])kb(e,q.vx,q.vy,KB[q.k],.12,-1);if(q.frz&&!e.dead&&!wf&&!(e.frzImm>0)){e.stun=Math.max(e.stun||0,2);e.frz=2;e.frzImm=3}
           if(q.bm||q.pc){q.hits.push(e.i,1)}else{q.dead=1;done=true;break}}}
         if(done)continue}
@@ -498,9 +498,9 @@ function step(dt){
       if(z.k==='portal'){for(const e of enemiesOf(z.o)){if(e.tpCd>0||e.jump||Math.hypot(e.x-z.x,e.y-z.y)>=z.r+R*.4)continue;z.dead=1;hurt(z.o,e.i,550,z.x,z.y);const ot=G.zn.find(o=>o!==z&&!o.dead&&o.k==='portal'&&o.o===z.o);let[nx,ny]=ot?[ot.x,ot.y]:freeSpot();if(blocked(nx,ny,R))[nx,ny]=freeSpot();
         fx('tp',e.x,e.y,{});e.x=nx;e.y=ny;e.lx=nx;e.ly=ny;e.kbt=0;e.tpCd=1.2;fx('tp',nx,ny,{});break}if(z.dead)continue}
       if(z.t>=z.T){z.dead=1;
-        if(z.k==='bomb'){aoe(z.o,z.x,z.y,45,650,60);boomFx(z.x,z.y,45)}
+        if(z.k==='bomb'){aoe(z.o,z.x,z.y,84,650,60);boomFx(z.x,z.y,84)}
         else if(z.k==='minef'){G.zn.push({k:'mine',o:z.o,x:z.x,y:z.y,t:0,T:30})}
-        else if(z.k==='potf'){aoe(z.o,z.x,z.y,45,325,0);fx('splash',z.x,z.y,{r:45});G.zn.push({k:'pz',o:z.o,x:z.x,y:z.y,r:45,t:0,T:2,tk:0})}}}
+        else if(z.k==='potf'){aoe(z.o,z.x,z.y,60,325,0);fx('splash',z.x,z.y,{r:60});G.zn.push({k:'pz',o:z.o,x:z.x,y:z.y,r:60,t:0,T:2,tk:0})}}}
     G.zn=G.zn.filter(z=>!z.dead);
   }else if(G.ph==='end'){G.cd-=dt;if(G.cd<=0){if(G.sc.some(v=>v>=2))G.over=true;else newRound()}}
   for(const p of G.pl){p.vx=(p.x-p.lx)/dt;p.vy=(p.y-p.ly)/dt;p.lx=p.x;p.ly=p.y}
@@ -692,7 +692,7 @@ function drawZones(){const upW=flip?1:-1;
       for(let i=0;i<7;i++){const an=i*.9+tt*.7,d=(z.r*.8)*((i*37%10)/10),by=((tt*1.4+i*.37)%1);ctx.fillStyle='rgba(200,255,215,.75)';ctx.beginPath();ctx.arc(z.x+Math.cos(an)*d,z.y+Math.sin(an)*d+upW*by*14,2+2*(1-by),0,TAU);ctx.fill()}ctx.restore()}
     else if(z.k==='portal'){const tt=performance.now()/1000,al=Math.min(1,(z.T-z.t)),mine=z.o===me;ctx.save();ctx.globalAlpha=al;const g=ctx.createRadialGradient(z.x,z.y,0,z.x,z.y,z.r+6);g.addColorStop(0,'#1a0b33');g.addColorStop(.6,mine?'#5b3bff':'#c02fd0');g.addColorStop(1,'rgba(150,80,255,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(z.x,z.y,z.r+6,0,TAU);ctx.fill();
       ctx.strokeStyle=mine?'#8fd3ff':'#ff8ae6';ctx.lineWidth=2.5;for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(z.x,z.y,z.r-i*6,tt*(3+i)+i,tt*(3+i)+i+3.6);ctx.stroke()}ctx.restore()}
-    else{const pot=z.k==='potf',mn=z.k==='minef';ctx.strokeStyle=pot?'rgba(90,230,140,.85)':'rgba(255,64,88,.8)';ctx.lineWidth=3;ctx.setLineDash([6,6]);ctx.beginPath();ctx.arc(z.x,z.y,mn?20:45,0,TAU);ctx.stroke();ctx.setLineDash([]);
+    else{const pot=z.k==='potf',mn=z.k==='minef';ctx.strokeStyle=pot?'rgba(90,230,140,.85)':'rgba(255,64,88,.8)';ctx.lineWidth=3;ctx.setLineDash([6,6]);ctx.beginPath();ctx.arc(z.x,z.y,mn?20:pot?60:84,0,TAU);ctx.stroke();ctx.setLineDash([]);
       const bx=z.sx+(z.x-z.sx)*k,by=z.sy+(z.y-z.sy)*k,hg=Math.sin(PI*k)*70;
       ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(bx,by,9,5,0,0,TAU);ctx.fill();
       if(mn){ctx.fillStyle='#2b2f3a';ctx.beginPath();ctx.arc(bx,by+upW*hg,14,0,TAU);ctx.fill();ctx.fillStyle='#ff4058';ctx.beginPath();ctx.arc(bx,by+upW*hg,3,0,TAU);ctx.fill()}
@@ -734,7 +734,7 @@ function drawCracks(){for(const f of G.fx){if(f.k!=='crack')continue;const al=Ma
   ctx.restore()}}
 function drawAim(){const p=G.pl[me];if(!p||p.dead||RS.id===null||G.ph!=='fight')return;const l=Math.hypot(RS.vx,RS.vy);if(l<.28)return;
   const a=worldAng(RS.vx,RS.vy),id=WP[p.w].id,rg=rangeOf(p);ctx.save();ctx.fillStyle='rgba(255,255,255,.22)';ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=2;
-  const LB={bomb:[70,320,45],potion:[70,320,45],hammer:[50,240,84],mine:[60,260,16]}[id];
+  const LB={bomb:[70,320,84],potion:[70,320,60],hammer:[50,240,84],mine:[60,260,16]}[id];
   if(LB){const d=Math.max(LB[0],Math.min(LB[1],l*LB[1])),tx=p.x+Math.cos(a)*d,ty=p.y+Math.sin(a)*d,uw=flip?1:-1;ctx.beginPath();ctx.arc(tx,ty,LB[2],0,TAU);ctx.fill();ctx.stroke();ctx.setLineDash([8,7]);ctx.beginPath();for(let k=0;k<=24;k++){const t=k/24;const x=p.x+(tx-p.x)*t,y=p.y+(ty-p.y)*t+uw*Math.sin(PI*t)*70;k?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.lineWidth=6;ctx.strokeStyle='rgba(0,0,0,.35)';ctx.stroke();ctx.lineWidth=3;ctx.strokeStyle='#fff';ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='rgba(255,64,88,.6)';ctx.beginPath();ctx.arc(tx,ty,5,0,TAU);ctx.fill()}
   else if(id==='flail'||id==='drill'){ctx.beginPath();ctx.arc(p.x,p.y,(id==='drill'?DRL:FL)+R,0,TAU);ctx.fill()}
   else if(id==='spear'&&l*420<252){ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.arc(p.x,p.y,110+R,a-.38,a+.38);ctx.closePath();ctx.fill()}
