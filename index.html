@@ -392,7 +392,7 @@ function heal(p,v){if(G.ph!=='fight'||p.dead||p.hp>=p.max)return;const a=Math.mi
 function aoe(o,x,y,r,dmg,push){const hit=[];for(const e of enemiesOf(o))if(Math.hypot(e.x-x,e.y-y)<r+R){hurt(o,e.i,dmg,x,y);if(push)kb(e,e.x-x,e.y-y,push,.15,-1);hit.push(e)}return hit}
 const KB={wave:70,shield:40,kunai:15,shuri:8,boom:25,arrow:10,bolt:45,pellet:10,bullet:5,spear:35,card:15};
 const RANKS=['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
-function arc(p,a,rad,wd,fn){fx('swing',p.x,p.y,{a,r:rad,w:wd,o:p.i});const hit=[];for(const e of enemiesOf(p.i)){const dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy);
+function arc(p,a,rad,wd,fn,nf){if(!nf)fx('swing',p.x,p.y,{a,r:rad,w:wd,o:p.i});const hit=[];for(const e of enemiesOf(p.i)){const dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy);
   if(d>rad+R)continue;if(Math.abs(adiff(Math.atan2(dy,dx),a))>wd/2+Math.asin(Math.min(1,R/Math.max(d,1))))continue;if(!los(p,e))continue;hurt(p.i,e.i,fn(d),p.x,p.y);hit.push(e)}return hit}
 function kb(e,dx,dy,dist,t,o){if(e.jump)return;const l=Math.hypot(dx,dy)||1;e.kbx=dx/l*dist/t;e.kby=dy/l*dist/t;e.kbt=t;e.kbw=o}
 function proj(p,k,a,sp,rg,dmg,r){const q={k,o:p.i,x:p.x+Math.cos(a)*(R+4),y:p.y+Math.sin(a)*(R+4),vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,sp,d:rg,dmg,r:r*2,hit:0,hits:[],ret:0,bm:0,ex:0};q.ws=p.ws||0;G.pr.push(q);fx('muz',q.x,q.y,{k2:k,a});return q}
@@ -425,7 +425,7 @@ function fire(p,a,dd){const w=WP[p.w];if(p.dead||p.am<1||p.atkCd>0||p.dash>0||p.
   case'spear':if((dd||0)<252)arc(p,a,110,.38,()=>750);else proj(p,'spear',a,650,420,700,7);break;
   case'shotgun':for(let k=0;k<7;k++){const q=proj(p,'pellet',a+(k-3)*.1+(rand()-.5)*.05,800,260,200,4);q.fall=1;q.rg0=260}break;
   case'whip':for(const e of arc(p,a,190,.42,d=>d>140?600:450)){const d=Math.hypot(e.x-p.x,e.y-p.y);if(d>R*2+20)kb(e,p.x-e.x,p.y-e.y,Math.min(160,d-R*2-10),.22,-1)}break;
-  case'fan':for(const e of arc(p,a,175,.95,()=>250))kb(e,e.x-p.x,e.y-p.y,70,.2,p.i);break;
+  case'fan':fx('wind',p.x,p.y,{a,r:175,w:1.05,s:rand()*10,life:.38});for(const e of arc(p,a,175,.95,()=>250,1))kb(e,e.x-p.x,e.y-p.y,70,.2,p.i);break;
   case'potion':{const[x,y]=lobTo(p,c,s,dd,70,320);G.zn.push({k:'potf',o:p.i,sx:p.x,sy:p.y,x,y,t:0,T:.6})}break;
   case'card':{const rk=p.nrk,q=proj(p,'card',a,760,500,Math.round(400+500*rk/12),12);q.rk=rk;p.nrk=Math.floor(rand()*13)}break;
   case'missile':{const q=proj(p,'missile',a,330,1100,850,8);q.ex=42;q.guide=1}break;
@@ -713,6 +713,11 @@ function drawFx(){const upW=flip?1:-1;for(const f of G.fx){const k=f.t/f.life;
     ctx.strokeStyle=f.big?'#ff7a2a':'rgba(255,255,255,.9)';ctx.lineWidth=Math.max(.5,3.5*(1-k));ctx.beginPath();ctx.arc(f.x,f.y,R+k*(f.big?28:16),0,TAU);ctx.stroke();ctx.restore()}
   else if(f.k==='swing'&&wsId(G.pl[f.o])==='net'){ctx.save();ctx.beginPath();ctx.moveTo(f.x,f.y);ctx.arc(f.x,f.y,f.r,f.a-f.w/2,f.a+f.w/2);ctx.closePath();ctx.fillStyle=`rgba(200,225,240,${.18*(1-k)})`;ctx.fill();ctx.clip();ctx.strokeStyle=`rgba(235,245,255,${.85*(1-k)})`;ctx.lineWidth=1.3;for(let i=-4;i<=4;i++){const an=f.a+i*f.w/8;ctx.beginPath();ctx.moveTo(f.x,f.y);ctx.lineTo(f.x+Math.cos(an)*f.r,f.y+Math.sin(an)*f.r);ctx.stroke()}for(let r=f.r*.35;r<=f.r;r+=f.r*.13){ctx.beginPath();ctx.arc(f.x,f.y,r,f.a-f.w/2,f.a+f.w/2);ctx.stroke()}ctx.restore()}
   else if(f.k==='cannon'){ctx.save();ctx.globalAlpha=Math.min(1,(1-k)*3);ctx.translate(f.x,f.y);ctx.rotate(f.a);ctx.scale(2.2,2.2);WSW.circus(ctx,{},()=>{},(x,y,r,fl,st,lw)=>{ctx.beginPath();ctx.arc(x,y,r,0,TAU);if(fl){ctx.fillStyle=fl;ctx.fill()}if(st){ctx.strokeStyle=st;ctx.lineWidth=lw||1.5;ctx.stroke()}},()=>{},()=>{});ctx.restore();if(k<.4){for(let i=0;i<5;i++){const an=f.a+(i-2)*.35,d=60+k*90;ctx.fillStyle=`rgba(230,230,235,${.7*(1-k/.4)})`;ctx.beginPath();ctx.arc(f.x+Math.cos(an)*d,f.y+Math.sin(an)*d,10+k*30,0,TAU);ctx.fill()}}}
+  else if(f.k==='wind'){const e=1-Math.pow(1-k,2),al=k<.7?1:(1-k)/.3;ctx.save();ctx.lineCap='round';
+    for(let j=0;j<3;j++){const r=R+(f.r-R)*Math.max(0,e-j*.12);if(r<=R)continue;const w=f.w*(.85+.15*j/2);
+      ctx.strokeStyle=`rgba(${j?'200,235,255':'255,255,255'},${(.9-j*.25)*al})`;ctx.lineWidth=(10-j*3)*(1-k*.5);ctx.beginPath();for(let i=0;i<=24;i++){const an=f.a-w/2+w*i/24,wb=Math.sin(i*.9+(f.s||0)+k*14)*5;const x=f.x+Math.cos(an)*(r+wb),y=f.y+Math.sin(an)*(r+wb);i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke()}
+    ctx.strokeStyle=`rgba(230,245,255,${.7*al})`;ctx.lineWidth=2;for(let i=0;i<5;i++){const an=f.a+(i-2)*f.w/5+Math.sin((f.s||0)+i)*.06,r0=R+(f.r-R)*Math.max(0,e-.25),r1=R+(f.r-R)*e;if(r1-r0<6)continue;ctx.beginPath();ctx.moveTo(f.x+Math.cos(an)*r0,f.y+Math.sin(an)*r0);ctx.quadraticCurveTo(f.x+Math.cos(an+.08)*(r0+r1)/2,f.y+Math.sin(an+.08)*(r0+r1)/2,f.x+Math.cos(an)*r1,f.y+Math.sin(an)*r1);ctx.stroke()}
+    ctx.restore()}
   else if(f.k==='swing'){ctx.fillStyle=`rgba(255,255,255,${.35*(1-k)})`;ctx.beginPath();ctx.moveTo(f.x,f.y);ctx.arc(f.x,f.y,f.r,f.a-f.w/2,f.a+f.w/2);ctx.closePath();ctx.fill()}
   else if(f.k==='boom'){const R2=f.r+R,e=1-Math.pow(1-k,3),sd=f.s||0;ctx.save();
     for(let i=0;i<7;i++){const an=sd+i*.9,d=R2*(.25+.7*e);ctx.fillStyle=`rgba(70,62,66,${.5*(1-k)})`;ctx.beginPath();ctx.arc(f.x+Math.cos(an)*d,f.y+Math.sin(an)*d+upW*k*22,R2*(.22+.3*k),0,TAU);ctx.fill()}
@@ -811,7 +816,7 @@ function playFx(){if(!AC||!G||!G.fx)return;
   if(G.ph==='count'){const c=Math.ceil(G.cd);if(c!==prevCd&&c>0){prevCd=c;SFX.beep(0)}}else prevCd=0;
   if(G.ph==='end'&&prevPh==='fight')SFX.ko();prevPh=G.ph;
   const n=performance.now();for(const f of G.fx){if(f.id==null||played.has(f.id))continue;played.add(f.id);if(f.t>.25)continue;const key=f.k+(f.k2||'');if(lastS[key]&&n-lastS[key]<40)continue;lastS[key]=n;
-    switch(f.k){case'muz':SFX.shot(f.k2);break;case'swing':SFX.swing();break;case'num':if(f.ek==='lava')SFX.burn();else if(f.env)SFX.sand();else SFX.hit(f.big);break;case'boom':SFX.boom();break;case'slam':SFX.slam();break;case'blk':SFX.blk();break;case'go':SFX.beep(1);break}}
+    switch(f.k){case'muz':SFX.shot(f.k2);break;case'swing':case'wind':SFX.swing();break;case'num':if(f.ek==='lava')SFX.burn();else if(f.env)SFX.sand();else SFX.hit(f.big);break;case'boom':SFX.boom();break;case'slam':SFX.slam();break;case'blk':SFX.blk();break;case'go':SFX.beep(1);break}}
   if(played.size>500)played=new Set([...played].slice(-200))}
 const BASS=[45,45,57,45,43,43,55,43,41,41,53,41,43,43,55,47],LEAD=[69,72,76,72,67,71,74,71,65,69,72,69,67,71,74,79];let musT=0,mstep=0;
 const mtof=m=>440*Math.pow(2,(m-69)/12);
