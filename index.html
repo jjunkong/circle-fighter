@@ -386,7 +386,7 @@ function kill(t){t.dead=true;t.hp=0;fx('boom',t.x,t.y,{r:6,s:rand()*10});const a
 function hurt(o,ti,dmg,sx,sy,nb){const a=G.pl[o],t=G.pl[ti];if(G.ph!=='fight'||!t||t.dead||t.jump||t.team===a.team)return;let v=dmg*CH[a.c].a/CH[t.c].d;
   if(WP[t.w].id==='glove'&&t.grd>0){const gd=Math.abs(adiff(Math.atan2(sy-t.y,sx-t.x),t.face));if(gd<PI/6){fx('blk',t.x,t.y,{a:t.face});return}if(gd<PI/3){v*=.5;fx('blk',t.x,t.y,{a:t.face})}}
   if(WP[t.w].id==='shield'&&t.am>=1&&Math.abs(adiff(Math.atan2(sy-t.y,sx-t.x),t.face))<PI/3){v*=.7;fx('blk',t.x,t.y,{a:t.face})}
-  if(t.frz>0&&!nb){v+=400;t.frz=0;t.stun=0;fx('shatter',t.x,t.y,{s:rand()*10})}
+  if(t.frz>0&&!nb){v+=100;t.frz=0;t.stun=0;fx('shatter',t.x,t.y,{s:rand()*10})}
 v=Math.round(v);t.hp=Math.max(0,t.hp-v);t.since=0;t.hitCd=.12;t.rev=Math.max(t.rev,1);const big=v>=600?1:0;fx('num',t.x,t.y,{txt:String(v),o,ti,big});fx('hit',t.x,t.y,{a:Math.atan2(t.y-sy,t.x-sx),big,s:rand()*10,o,ti});
   if(t.hp<=0)kill(t)}
 function envHurt(t,v,ek){if(G.ph!=='fight'||t.dead)return;t.hp=Math.max(0,t.hp-v);fx('num',t.x,t.y,{txt:String(v),o:-1,ti:t.i,env:1,ek});if(t.hp<=0)kill(t)}
