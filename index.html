@@ -500,7 +500,7 @@ function step(dt){
       if(!q.ret&&(q.d<=0||blocked(q.x,q.y,2))){if(q.bm){q.ret=1;for(let i=1;i<q.hits.length;i+=2)q.hits[i]=2}else{if(q.ex){explode(q)}else if(q.k==='portalb')makePortal(q.o,px,py,q.vx,q.vy);q.dead=1}}}
     G.pr=G.pr.filter(q=>!q.dead);
     for(const z of G.zn){if(z.dead)continue;z.t+=dt;const own=G.pl[z.o];
-      if(z.k==='mine'&&z.t>1){const hit=enemiesOf(z.o).find(e=>!e.jump&&Math.hypot(e.x-z.x,e.y-z.y)<R+18);if(hit){z.dead=1;aoe(z.o,z.x,z.y,45,700,60);boomFx(z.x,z.y,45);continue}}
+      if(z.k==='mine'&&z.t>1){const hit=enemiesOf(z.o).find(e=>!e.jump&&Math.hypot(e.x-z.x,e.y-z.y)<R+18);if(hit){z.dead=1;aoe(z.o,z.x,z.y,45,850,60);boomFx(z.x,z.y,45);continue}}
       if(z.k==='pz'){for(const e of enemiesOf(z.o))if(!(e.psn>0)&&WP[e.w].id!=='jet'&&Math.hypot(e.x-z.x,e.y-z.y)<z.r+R){e.psn=1;e.psnTk=0;e.psnO=z.o}z.tk=(z.tk||0)-dt;if(z.tk<=0){z.tk=.25;for(const al of G.pl)if(!al.dead&&al.team===own.team&&Math.hypot(al.x-z.x,al.y-z.y)<z.r+R)heal(al,40)}}
       if(z.k==='portal'&&!own.dead&&!(own.tpCd>0)&&!own.jump&&Math.hypot(own.x-z.x,own.y-z.y)<z.r+R*.4){const ot=G.zn.find(o=>o!==z&&!o.dead&&o.k==='portal'&&o.o===z.o);if(ot&&!blocked(ot.x,ot.y,R)){fx('tp',own.x,own.y,{});own.x=ot.x;own.y=ot.y;own.lx=ot.x;own.ly=ot.y;own.kbt=0;own.tpCd=1.2;fx('tp',ot.x,ot.y,{})}}
       if(z.k==='portal'){for(const e of enemiesOf(z.o)){if(e.tpCd>0||e.jump||Math.hypot(e.x-z.x,e.y-z.y)>=z.r+R*.4)continue;z.dead=1;hurt(z.o,e.i,550,z.x,z.y);const ot=G.zn.find(o=>o!==z&&!o.dead&&o.k==='portal'&&o.o===z.o);let[nx,ny]=ot?[ot.x,ot.y]:freeSpot();if(blocked(nx,ny,R))[nx,ny]=freeSpot();
