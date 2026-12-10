@@ -453,7 +453,7 @@ function upP(p,dt){if(p.dead)return;const w=WP[p.w],I=p.inp,ens=enemiesOf(p.i);
   else if(p.kbt>0){p.kbt-=dt;const nx=p.x+p.kbx*dt,ny=p.y+p.kby*dt;if(blocked(nx,ny,R)){if(p.kbw>=0){hurt(p.kbw,p.i,300,p.x-p.kbx,p.y-p.kby);fx('slam',p.x,p.y,{r:8})}p.kbt=0;p.svx=p.svy=0}else{p.x=nx;p.y=ny}}
   if(p.dead)return;
   if(p.jump){}
-  else if(p.dash>0){p.dash-=dt;mv(p,p.dvx*dt,p.dvy*dt);if(p.dk==='dagger')for(const e of ens)if(!p.dHit.includes(e.i)&&Math.hypot(e.x-p.x,e.y-p.y)<R*2+10){p.dHit.push(e.i);hurt(p.i,e.i,650,p.x,p.y)}}
+  else if(p.dash>0){p.dash-=dt;mv(p,p.dvx*dt,p.dvy*dt);if(p.dk==='dagger')for(const e of ens)if(!p.dHit.includes(e.i)&&Math.hypot(e.x-p.x,e.y-p.y)<R*2+10){p.dHit.push(e.i);hurt(p.i,e.i,500,p.x,p.y)}}
   else if(!(p.stun>0)){let mx=I.mx||0,my=I.my||0;const l=Math.hypot(mx,my);if(l>1){mx/=l;my/=l}
     let sp=165*CH[p.c].s/100;if(p.spin>0)sp*=.85;if(p.flame>0)sp*=.6;if(p.drN>0)sp*=1.5;if(w.id!=='jet'&&G.zn.some(z=>z.k==='water'&&G.pl[z.o].team!==p.team&&Math.hypot(p.x-z.x,p.y-z.y)<z.r))sp*=.5;
     if(w.id==='jet'){p.jv=p.jv||1;if(p.jb>0){p.jb-=dt;mx=Math.cos(p.jd);my=Math.sin(p.jd)}const L2=Math.hypot(mx,my);
