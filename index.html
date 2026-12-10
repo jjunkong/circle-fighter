@@ -812,7 +812,8 @@ function drawAim(){const p=G.pl[me];if(!p||p.dead||RS.id===null||G.ph!=='fight')
   if(LB){const d=Math.max(LB[0],Math.min(LB[1],l*LB[1])),tx=p.x+Math.cos(a)*d,ty=p.y+Math.sin(a)*d,uw=flip?1:-1;ctx.beginPath();ctx.arc(tx,ty,LB[2],0,TAU);ctx.fill();ctx.stroke();ctx.setLineDash([8,7]);ctx.beginPath();for(let k=0;k<=24;k++){const t=k/24;const x=p.x+(tx-p.x)*t,y=p.y+(ty-p.y)*t+uw*Math.sin(PI*t)*70;k?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.lineWidth=6;ctx.strokeStyle='rgba(0,0,0,.35)';ctx.stroke();ctx.lineWidth=3;ctx.strokeStyle='#fff';ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='rgba(255,64,88,.6)';ctx.beginPath();ctx.arc(tx,ty,5,0,TAU);ctx.fill()}
   else if(id==='flail'||id==='drill'){ctx.beginPath();ctx.arc(p.x,p.y,(id==='drill'?DRL:FL)+R,0,TAU);ctx.fill()}
   else if(id==='spear'&&l*420<252){ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.arc(p.x,p.y,110+R,a-.38,a+.38);ctx.closePath();ctx.fill()}
-  else if(['katana','axe','hammer','flame','whip','fan','shotgun'].includes(id)||(id==='kunai'&&!p.km)){const wd={glove:PI/1.7,katana:PI*7/9,axe:PI*.95,hammer:PI/3,flame:.5,kunai:PI/3,whip:.5,fan:1.9,shotgun:.6}[id];ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.arc(p.x,p.y,rg+R,a-wd/2,a+wd/2);ctx.closePath();ctx.fill()}
+  else if(id==='axe'){for(const o of[-.5,.5]){ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.arc(p.x,p.y,rg+R,a+o-PI/4,a+o+PI/4);ctx.closePath();ctx.fill()}}
+  else if(['katana','hammer','flame','whip','fan','shotgun'].includes(id)||(id==='kunai'&&!p.km)){const wd={glove:PI/1.7,katana:PI*7/9,axe:PI*.95,hammer:PI/3,flame:.5,kunai:PI/3,whip:.5,fan:1.9,shotgun:.6}[id];ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.arc(p.x,p.y,rg+R,a-wd/2,a+wd/2);ctx.closePath();ctx.fill()}
   else{const wd=id==='shuri'?0:(id==='glove'?40:id==='shield'?56:id==='cannon'?52:24);ctx.translate(p.x,p.y);ctx.rotate(a);
     if(id==='shuri'){ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,rg,-.26,.26);ctx.closePath();ctx.fill()}else{ctx.fillRect(R,-wd/2,rg-R,wd)}}
   ctx.restore()}
