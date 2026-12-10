@@ -836,6 +836,11 @@ function guestSmooth(dt,mx,my){if(!G||!G.pl)return;const k=Math.min(1,dt*14);
   for(const p of G.pl){if(p.tx==null)continue;
     if(p.i===me&&!p.dead&&!(p.stun>0)&&!(p.jh>0)&&G.ph==='fight'&&p.c!=null){const l=Math.hypot(mx,my),sp=165*CH[p.c].s/100*(p.spin>0?.85:1)*(p.flame>0?.6:1)*(p.drN>0?1.5:1);if(l>.05&&!TH.ice)mv(p,mx/Math.max(1,l)*sp*dt,my/Math.max(1,l)*sp*dt);
       const e=Math.hypot(p.tx-p.x,p.ty-p.y);if(e>90){p.x=p.tx;p.y=p.ty}else{const c=Math.min(1,dt*(l>.05&&!TH.ice?1.2:9));p.x+=(p.tx-p.x)*c;p.y+=(p.ty-p.y)*c}}
+    else if(p.buf&&p.buf.length&&netOff!=null){const B=p.buf,rt=performance.now()-netOff-(peerMode?90:150);let tx,ty;
+      if(rt<=B[0].t){tx=B[0].x;ty=B[0].y}
+      else if(rt>=B[B.length-1].t){const b=B[B.length-1],a=B[B.length-2];if(a&&b.t>a.t&&Math.hypot(b.x-a.x,b.y-a.y)<120){const e=Math.min(rt-b.t,100)/(b.t-a.t);tx=b.x+(b.x-a.x)*e;ty=b.y+(b.y-a.y)*e}else{tx=b.x;ty=b.y}}
+      else{let i=1;while(B[i].t<rt)i++;const a=B[i-1],b=B[i];if(Math.hypot(b.x-a.x,b.y-a.y)>120){tx=b.x;ty=b.y}else{const u=(rt-a.t)/(b.t-a.t);tx=a.x+(b.x-a.x)*u;ty=a.y+(b.y-a.y)*u}}
+      if(Math.hypot(tx-p.x,ty-p.y)>120){p.x=tx;p.y=ty}else{const c=Math.min(1,dt*30);p.x+=(tx-p.x)*c;p.y+=(ty-p.y)*c}}
     else{p.x+=(p.tx-p.x)*k;p.y+=(p.ty-p.y)*k}}
   for(const q of G.pr){q.x+=q.vx*q.sp*dt;q.y+=q.vy*q.sp*dt}for(const z of G.zn)if(z.T)z.t=Math.min(z.T,z.t+dt)}
 function showRes(){const mt=G.pl[me].team,won=G.sc[mt]>=2;if(!G.paid){G.paid=1;const g=won?100:20;SH.coin+=g;saveSH();$('#rcoin').textContent='🪙 +'+g+'  (보유 '+SH.coin+')'}$('#rt').textContent=won?'YOU WON':'YOU LOST';$('#rt').style.color=won?'#ffc83d':'#ff4058';const others=G.sc.map((v,t)=>t).filter(t=>t!==mt);$('#rsc').textContent=others.length===1?G.sc[mt]+' : '+G.sc[others[0]]:'나 '+G.sc[mt]+' · '+others.map(t=>'P'+(G.pl.find(p=>p.team===t).i+1)+' '+G.sc[t]).join(' · ');
@@ -845,16 +850,17 @@ $('#again').onclick=()=>{if(mode==='ai')startAI();else{hostMid++;setPres({stage:
 $('#tomenu').onclick=()=>{if(mode==='ai'){G=null;show('menu')}else leaveRoom()};
 
 /* ---------- multiplayer ---------- */
-let room=null,roomTried=false,myId=Math.random().toString(36).slice(2,8),pres={},peers=[],role=null,lastSend=0,pendingPres=false,hostMid=1,guestMid=0,hostCfg={cap:2,tm:false},inS={},missT={},peerMode=false;
-function flushPres(){if(!room)return;const n=performance.now();if(n-lastSend<(peerMode?33:70)){pendingPres=true;return}lastSend=n;pendingPres=false;pres.gid=myId;try{const r=room.presence(pres);if(r&&r.catch)r.catch(()=>{})}catch(_){}}
+let netOff=null,room=null,roomTried=false,myId=Math.random().toString(36).slice(2,8),pres={},peers=[],role=null,lastSend=0,pendingPres=false,hostMid=1,guestMid=0,hostCfg={cap:2,tm:false},inS={},missT={},peerMode=false;
+function flushPres(){if(!room)return;const n=performance.now();if(n-lastSend<(peerMode?30:70)){pendingPres=true;return}lastSend=n;pendingPres=false;pres.gid=myId;try{const r=room.presence(pres);if(r&&r.catch)r.catch(()=>{})}catch(_){}}
 function setPres(p){Object.assign(pres,p);lastSend=0;flushPres()}
 function rnd(o){return JSON.parse(JSON.stringify(o,(k,v)=>typeof v==='number'?Math.round(v*10)/10:v))}
-function snap(){return rnd({lava:TH.hz==='용암'?TH.lava:null,map:G.map,n:G.n,tm:G.tm?1:0,env:G.env,ph:G.ph,cd:G.cd,sc:G.sc,rd:G.rd,win:G.win,ov:G.over?1:0,
+function snap(){return rnd({ts:Math.round(performance.now()),lava:TH.hz==='용암'?TH.lava:null,map:G.map,n:G.n,tm:G.tm?1:0,env:G.env,ph:G.ph,cd:G.cd,sc:G.sc,rd:G.rd,win:G.win,ov:G.over?1:0,
   pl:G.pl.map(p=>({i:p.i,team:p.team,dead:p.dead?1:0,rev:p.rev||0,x:p.x,y:p.y,hp:p.hp,max:p.max,am:p.am,rt:p.rt,face:+p.face.toFixed(2),c:p.c,w:p.w,sk:p.sk||0,ws:p.ws||0,km:p.km,spin:p.spin,th:+p.th.toFixed(2),flame:p.flame,swapCd:p.swapCd,hitCd:p.hitCd,stun:p.stun||0,frz:p.frz>0?p.frz:0,psn:p.psn>0?p.psn:0,jh:p.jh||0,drN:p.drN||0,nrk:p.nrk})),
-  pr:G.pr.map(q=>[q.k,q.x,q.y,+Math.atan2(q.vy,q.vx).toFixed(2),q.rk||0,q.sp||0,q.r||0,q.ws||0,q.o]),zn:G.zn,fx:G.fx.map(f=>({k:f.k,x:f.x,y:f.y,t:f.t,life:f.life,a:f.a,r:f.r,w:f.w,txt:f.txt,o:f.o,ti:f.ti,env:f.env,ek:f.ek,big:f.big,s:f.s,id:f.id,k2:f.k2}))})}
+  pr:G.pr.map(q=>[q.k,q.x,q.y,+Math.atan2(q.vy,q.vx).toFixed(2),q.rk||0,q.sp||0,q.r||0,q.ws||0,q.o]),zn:G.zn,fx:G.fx.filter(f=>f.t<.3).map(f=>({k:f.k,x:f.x,y:f.y,t:f.t,life:f.life,a:f.a,r:f.r,w:f.w,txt:f.txt,o:f.o,ti:f.ti,env:f.env,ek:f.ek,big:f.big,s:f.s,id:f.id,k2:f.k2}))})}
 function applySnap(sn){if(sn.map!==G.map){G.map=sn.map;setMap(sn.map)}if(sn.lava)TH.lava=sn.lava;G.n=sn.n;G.tm=!!sn.tm;G.env=sn.env||{t:0};G.ph=sn.ph;G.cd=sn.cd;G.sc=sn.sc;G.rd=sn.rd;G.win=sn.win;
-  while(G.pl.length<sn.pl.length)G.pl.push({});sn.pl.forEach((q,i)=>{const P=G.pl[i],fresh=P.x===undefined,{x,y,...rest}=q;Object.assign(P,rest,{burst:[],dead:!!q.dead});P.tx=x;P.ty=y;if(fresh||Math.hypot(P.x-x,P.y-y)>120||sn.ph==='count'){P.x=x;P.y=y}});
-  G.pr=sn.pr.map(([k,x,y,a,rk,sp,r,ws,o])=>({k,x,y,rk,r,ws:ws||0,o,sp:sp||0,vx:Math.cos(a),vy:Math.sin(a)}));G.zn=sn.zn||[];G.fx=sn.fx||[];const sp=spawnPts(sn.n,!!sn.tm)[me];flip=!!sp&&sp[1]<H/2}
+  while(G.pl.length<sn.pl.length)G.pl.push({});sn.pl.forEach((q,i)=>{const P=G.pl[i],fresh=P.x===undefined,{x,y,...rest}=q;Object.assign(P,rest,{burst:[],dead:!!q.dead});P.tx=x;P.ty=y;if(!P.buf||sn.ph==='count')P.buf=[];const lb=P.buf[P.buf.length-1];if(!lb||sn.ts>lb.t){P.buf.push({t:sn.ts,x,y});if(P.buf.length>12)P.buf.shift()}if(fresh||sn.ph==='count'){P.x=x;P.y=y;P.buf=[{t:sn.ts,x,y}]}});
+  if(sn.ts){const o=performance.now()-sn.ts;if(netOff==null||o<netOff)netOff=o;else netOff+=(o-netOff)*.01}
+  G.pr=sn.pr.map(([k,x,y,a,rk,sp,r,ws,o])=>({k,x,y,rk,r,ws:ws||0,o,sp:sp||0,vx:Math.cos(a),vy:Math.sin(a)}));G.zn=sn.zn||[];{const have=new Set(G.fx.map(f=>f.id));for(const f of sn.fx||[])if(!have.has(f.id))G.fx.push(f);G.fx=G.fx.filter(f=>f.t<f.life)}const sp=spawnPts(sn.n,!!sn.tm)[me];flip=!!sp&&sp[1]<H/2}
 function parsePeers(raw){let a=raw&&raw.peers?raw.peers:raw;a=Array.isArray(a)?a:Object.values(a||{});return a.map(x=>x&&(x.presence||x.state||x.data||x)).filter(x=>x&&x.gid&&x.gid!==myId)}
 const esc=v=>String(v).replace(/[<>&"']/g,'');
 function cfgName(c){c=c||hostCfg;return c.cap===4?(c.tm?'4인 2대2':'4인 개인전'):c.cap+'인'}
@@ -876,7 +882,7 @@ function peerRoom(){let peer=null,cb=()=>{};const conns=new Map(),data=new Map()
   const attach=c=>{c.on('open',()=>{conns.set(c.peer,c);lastSend=0;flushPres()});c.on('data',d=>{if(d&&typeof d==='object'){data.set(c.peer,d);emit()}});c.on('close',()=>{conns.delete(c.peer);data.delete(c.peer);emit()});c.on('error',()=>{})};
   return{presence(p){for(const c of conns.values())if(c.open)try{c.send(p)}catch(_){}},onPeers(f){cb=f},
     host(code,ok,err,max){peer=new Peer('circlefighter-'+code,PEER_OPTS);peer.on('open',ok);peer.on('error',err);peer.on('disconnected',()=>{try{peer.reconnect()}catch(_){}});peer.on('connection',c=>{if(conns.size>=max){c.on('open',()=>{try{c.close()}catch(_){}});return}if(scr==='lobby')$('#lstat').textContent='친구가 연결하는 중…';attach(c)})},
-    join(code,err){peer=new Peer(PEER_OPTS);peer.on('error',err);const to=setTimeout(()=>{if(!conns.size)err({type:'timeout'})},15000);peer.on('open',()=>{$('#lstat').textContent='방 찾는 중…';const c=peer.connect('circlefighter-'+code,{reliable:true});c.on('open',()=>{clearTimeout(to);$('#lstat').textContent='연결됨 · 입장하는 중…'});attach(c)})},
+    join(code,err){peer=new Peer(PEER_OPTS);peer.on('error',err);const to=setTimeout(()=>{if(!conns.size)err({type:'timeout'})},15000);peer.on('open',()=>{$('#lstat').textContent='방 찾는 중…';const c=peer.connect('circlefighter-'+code,{reliable:true,serialization:'json'});c.on('open',()=>{clearTimeout(to);$('#lstat').textContent='연결됨 · 입장하는 중…'});attach(c)})},
     close(){try{for(const c of conns.values())c.close();peer&&peer.destroy()}catch(_){}conns.clear();data.clear();peer=null}}}
 function noPeer(){if(typeof Peer==='undefined'){$('#lstat').textContent='연결 모듈을 불러오는 중이에요. 잠시 후 다시 눌러 주세요.';return true}return false}
 function hostPeer(){if(noPeer()){$('#host').hidden=false;return}if(room)room.close();const code=String(Math.floor(1000+rand()*9000));room=peerRoom();room.onPeers(r=>{peers=parsePeers(r);onPeers()});$('#lstat').textContent='방을 여는 중…';
@@ -887,7 +893,7 @@ $('#join').onclick=()=>{const code=$('#code').value.trim();if(!/^\d{4}$/.test(co
   if(noPeer())return;
   if(room)room.close();room=peerRoom();room.onPeers(r=>{peers=parsePeers(r);onPeers()});role='guest';missT={};pres={role:'guest',want:null};$('#lstat').textContent='연결하는 중…';$('#host').hidden=true;$('#hopts').hidden=true;
   room.join(code,e=>{if(scr!=='lobby')return;const t=e&&e.type;$('#lstat').textContent=t==='peer-unavailable'?'그 코드의 방을 찾을 수 없어요 (방장 화면이 켜져 있는지 확인)':t==='timeout'?'연결이 안 돼요 · 와이파이/데이터 네트워크가 막고 있을 수 있어요 (같은 와이파이로 다시 시도)':t==='network'||t==='server-error'?'연결 서버에 접속할 수 없어요 · 잠시 후 다시 시도해 주세요':'연결 오류('+(t||'알 수 없음')+') · 다시 시도해 주세요';role=null;$('#host').hidden=false;if(room){room.close();room=null}})};
-function leaveRoom(){role=null;G=null;setPres({role:'idle',mem:[],want:null,pick:null,snap:null,stage:null,inp:null});if(peerMode&&room){room.close();room=null}show('menu')}
+function leaveRoom(){role=null;G=null;netOff=null;setPres({role:'idle',mem:[],want:null,pick:null,snap:null,stage:null,inp:null});if(peerMode&&room){room.close();room=null}show('menu')}
 function disconnected(msg){role=null;G=null;setPres({role:'idle',mem:[],want:null,pick:null,snap:null,stage:null,inp:null});if(peerMode&&room){room.close();room=null}show('lobby');$('#host').hidden=false;$('#host').disabled=false;$('#hopts').hidden=true;$('#lstat').textContent=msg||'연결이 끊겼어요'}
 function joinRoom(h){role='guest';missT={};setPres({role:'guest',want:h});$('#lstat').textContent='연결하는 중…';$('#host').hidden=true;$('#hopts').hidden=true}
 function onPeers(){if(role==='host')hostTick();else if(role==='guest')guestTick();if(scr==='lobby'&&!peerMode&&role!=='host')renderRooms()}
