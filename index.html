@@ -209,7 +209,7 @@ const WP=[
 {id:'shuri',n:'수리검',d:'한 번에 3개를 부채꼴로 던짐',am:3,rl:1.5,rg:300},
 {id:'boom',n:'부메랑',d:'날아갔다 돌아오며 두 번 맞힐 수 있음',am:3,rl:2.2,rg:340},
 {id:'bow',n:'활',d:'화살 3발 일직선 빠른 연사 · 장전 빠름',am:3,rl:1.1,rg:520},
-{id:'xbow',n:'석궁',d:'화살 1발 · 활보다 큰 대미지',am:3,rl:2.0,rg:560},
+{id:'xbow',n:'석궁',d:'조준을 누르고 있으면 차징 · 오래 모을수록 강하고 빠름 (250 → 최대 1000, 1.5초)',am:3,rl:2.0,rg:560},
 {id:'cannon',n:'대포',d:'느린 포탄 · 폭발 · 장전 김 · 두 방은 버팀',am:1,rl:3.2,rg:460},
 {id:'flail',n:'철퇴',d:'짧게 돌진하며 회전 · 원 안 전체 피해 · 도는 쇠공에 닿은 투사체는 막음',am:3,rl:1.6,rg:120},
 {id:'katana',n:'방망이',d:'140° 휘두르기 · 끝에 맞으면 강함',am:3,rl:1.2,rg:110},
@@ -231,7 +231,7 @@ const WP=[
 {id:'mine',n:'지뢰',d:'던져서 설치 · 1초 뒤 숨겨지고 적이 밟으면 폭발 · 최대 4개',am:4,rl:1.6,rg:260},
 {id:'icicle',n:'고드름',d:'중거리 고드름 · 맞으면 2초 얼어붙음 · 얼린 뒤 3초는 다시 안 얼음',am:3,rl:1.2,rg:380},
 {id:'drill',n:'드릴',d:'주변 땅에 충격파 3번 · 밀쳐냄 · 쓰는 동안 빨라짐',am:3,rl:1.6,rg:115}];
-WP.forEach(w=>w.rl=+(w.rl*1.5).toFixed(2));WP.find(w=>w.id==='cannon').rl=3.2;WP.find(w=>w.id==='hammer').rl=3;WP.find(w=>w.id==='xbow').rl=4.6;WP.sort((a,b)=>a.n<b.n?-1:a.n>b.n?1:0);
+WP.forEach(w=>w.rl=+(w.rl*1.5).toFixed(2));WP.find(w=>w.id==='cannon').rl=3.2;WP.find(w=>w.id==='hammer').rl=3;WP.find(w=>w.id==='xbow').rl=3;WP.sort((a,b)=>a.n<b.n?-1:a.n>b.n?1:0);
 const DF=[{react:.6,err:.42,dodge:.1,fcd:1.4,lead:0},{react:.33,err:.18,dodge:.45,fcd:.8,lead:.5},{react:.14,err:.06,dodge:.85,fcd:.42,lead:1}];
 const sy=l=>l.flatMap(r=>[r,[W-r[0]-r[2],H-r[1]-r[3],r[2],r[3]]]);
 const MAPS=[
@@ -436,7 +436,7 @@ function fire(p,a,dd){const w=WP[p.w];if(p.dead||p.am<1||p.atkCd>0||p.dash>0||p.
   case'shuri':for(const da of[-.21,0,.21])proj(p,'shuri',a+da,620,300,380,9);break;
   case'boom':proj(p,'boom',a,520,340,490,7).bm=1;break;
   case'bow':p.burst=[0,.08,.16].map(t=>({t,a,k:'arrow'}));break;
-  case'xbow':proj(p,'bolt',a,950,560,1000,9);break;
+  case'xbow':{const ch=(mode==='ai'&&p.i===1)?.7+rand()*.8:Math.min(1.5,p.chg||0),k=ch/1.5;p.chg=0;proj(p,'bolt',a,700+500*k,560,Math.round(250+750*k),9);if(k>=1)fx('blk',p.x,p.y,{a})}break;
   case'cannon':proj(p,'ball',a,420,460,1100,13).ex=60;break;
   case'flail':p.spin=1.1;p.th=a;p.ftkA=[];p.dash=.15;p.dk='flail';p.dvx=c*350;p.dvy=s*350;break;
   case'katana':arc(p,a,110,PI*7/9,d=>d>80?680:430);break;
@@ -471,7 +471,7 @@ function upP(p,dt){if(p.dead)return;const w=WP[p.w],I=p.inp,ens=enemiesOf(p.i);
   if(I.fire){const f=I.fire;I.fire=null;fire(p,f.a,f.d)}
   p.rlD=Math.max(0,(p.rlD||0)-dt);if(p.am<w.am){if(p.rlD<=0)p.rt+=dt;if(p.rt>=w.rl){p.am++;p.rt=0}}else p.rt=0;
   p.since=(p.since||0)+dt;if(p.since>10&&p.hp<p.max)p.hp=Math.min(p.max,p.hp+60*dt);
-  p.atkCd=Math.max(0,(p.atkCd||0)-dt);p.swapCd=Math.max(0,p.swapCd-dt);p.aimT=Math.max(0,p.aimT-dt);p.hitCd=Math.max(0,p.hitCd-dt);p.tpCd=Math.max(0,(p.tpCd||0)-dt);p.pch=Math.max(0,(p.pch||0)-dt);p.grd=Math.max(0,(p.grd||0)-dt);p.rev=Math.max(0,p.rev-dt);
+  p.atkCd=Math.max(0,(p.atkCd||0)-dt);p.swapCd=Math.max(0,p.swapCd-dt);p.aimT=Math.max(0,p.aimT-dt);p.hitCd=Math.max(0,p.hitCd-dt);p.tpCd=Math.max(0,(p.tpCd||0)-dt);if(WP[p.w].id==='xbow'){if(p.inp.aim!=null&&p.am>=1&&!p.dead&&!(p.stun>0))p.chg=Math.min(1.5,(p.chg||0)+dt);else if(!p.inp.fire)p.chg=0}p.pch=Math.max(0,(p.pch||0)-dt);p.grd=Math.max(0,(p.grd||0)-dt);p.rev=Math.max(0,p.rev-dt);
   if(p.jump){const j=p.jump;j.t+=dt;const k=Math.min(1,j.t/j.T);p.x=j.sx+(j.tx-j.sx)*k;p.y=j.sy+(j.ty-j.sy)*k;p.jh=Math.sin(PI*k)*95;
     if(k>=1){p.jump=null;p.jh=0;for(const e of aoe(p.i,p.x,p.y,84,800,0))e.stun=1;fx('slam',p.x,p.y,{r:84});fx('crack',p.x,p.y,{r:84,s:rand()*10})}}
   else if(p.kbt>0){p.kbt-=dt;const nx=p.x+p.kbx*dt,ny=p.y+p.kby*dt;if(blocked(nx,ny,R)){if(p.kbw>=0){hurt(p.kbw,p.i,300,p.x-p.kbx,p.y-p.kby);fx('slam',p.x,p.y,{r:8})}p.kbt=0;p.svx=p.svy=0}else{p.x=nx;p.y=ny}}
@@ -689,7 +689,7 @@ function drawP(p,force){if(p.x===undefined||p.dead)return;if(!force&&!canSee(G.p
   ctx.fillStyle=hv?'rgba(0,0,0,.28)':'rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(p.x,p.y+dn*8,R*sc,R*.55*sc,0,0,TAU);ctx.fill();
   if(hv&&(p.jv||1)>1.35){const a=p.face+PI,n=Math.min(6,(p.jv-1.2)*5|0);ctx.strokeStyle='rgba(200,235,255,.55)';ctx.lineWidth=2.5;ctx.lineCap='round';for(let i=0;i<n;i++){const o=(i-(n-1)/2)*7,ox=Math.cos(a+PI/2)*o,oy=Math.sin(a+PI/2)*o,L0=R+4+(i%2)*6,L1=L0+12+(p.jv-1)*16;ctx.beginPath();ctx.moveTo(p.x+ox+Math.cos(a)*L0,p.y+oy+up*jh+Math.sin(a)*L0);ctx.lineTo(p.x+ox+Math.cos(a)*L1,p.y+oy+up*jh+Math.sin(a)*L1);ctx.stroke()}}
   if(p.hkx!=null){ctx.strokeStyle='#c9a46a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.hkx,p.hky);ctx.stroke()}
-  ctx.save();ctx.translate(0,up*jh);drawPB(p);
+  ctx.save();ctx.translate(0,up*jh);drawPB(p);if(p.chg>0&&!p.dead){const k=Math.min(1,p.chg/1.5),full=k>=1,pl=full?.5+.5*Math.sin(performance.now()/70):0;ctx.lineWidth=4;ctx.lineCap='round';ctx.strokeStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.arc(p.x,p.y,R+7,0,TAU);ctx.stroke();ctx.strokeStyle=full?`rgba(255,${80+pl*120|0},60,1)`:`hsl(${50-40*k},100%,60%)`;ctx.beginPath();ctx.arc(p.x,p.y,R+7,-PI/2,-PI/2+TAU*k);ctx.stroke();if(full){ctx.strokeStyle=`rgba(255,120,80,${.5*pl})`;ctx.lineWidth=8;ctx.beginPath();ctx.arc(p.x,p.y,R+11,0,TAU);ctx.stroke()}}
   if(p.frz>0){ctx.fillStyle='rgba(170,225,255,.55)';ctx.strokeStyle='rgba(235,250,255,.95)';ctx.lineWidth=2.5;RR(ctx,p.x-R-6,p.y-R-6,(R+6)*2,(R+6)*2,7);ctx.fill();ctx.stroke();ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p.x-R+2,p.y-R+8);ctx.lineTo(p.x-R+10,p.y-R);ctx.moveTo(p.x+R-6,p.y+R-2);ctx.lineTo(p.x+R,p.y+R-8);ctx.stroke()}
   else if(p.stun>0){const t=performance.now()/260;for(let i=0;i<3;i++){const an=t+i*2.09,x=p.x+Math.cos(an)*15,y=p.y+up*(R+4)+Math.sin(an)*5;ctx.fillStyle='#ffe14d';ctx.strokeStyle='#5a4300';ctx.lineWidth=1;ctx.beginPath();for(let k=0;k<10;k++){const r=k%2?2.2:5.5,b=k*PI/5-PI/2;ctx.lineTo(x+Math.cos(b)*r,y+Math.sin(b)*r)}ctx.closePath();ctx.fill();ctx.stroke()}}
   ctx.restore()}
@@ -930,7 +930,7 @@ function flushPres(){if(!room)return;const n=performance.now();if(n-lastSend<(pe
 function setPres(p){Object.assign(pres,p);lastSend=0;flushPres()}
 function rnd(o){return JSON.parse(JSON.stringify(o,(k,v)=>typeof v==='number'?Math.round(v*10)/10:v))}
 function snap(){return rnd({ts:Math.round(performance.now()),lava:TH.hz==='용암'?TH.lava:null,map:G.map,n:G.n,tm:G.tm?1:0,env:G.env,ph:G.ph,cd:G.cd,sc:G.sc,rd:G.rd,win:G.win,ov:G.over?1:0,
-  pl:G.pl.map(p=>({i:p.i,team:p.team,dead:p.dead?1:0,rev:p.rev||0,x:p.x,y:p.y,hp:p.hp,max:p.max,am:p.am,rt:p.rt,face:+p.face.toFixed(2),c:p.c,w:p.w,sk:p.sk||0,ws:p.ws||0,km:p.km,spin:p.spin,th:+p.th.toFixed(2),flame:p.flame,swapCd:p.swapCd,hitCd:p.hitCd,stun:p.stun||0,frz:p.frz>0?p.frz:0,psn:p.psn>0?p.psn:0,jh:p.jh||0,drN:p.drN||0,jv:p.jv||1,jb:p.jb>0?1:0,pch:p.pch>0?p.pch:0,hkx:p.hkx!=null&&p.dash>0?p.hkx:null,hky:p.hky,grd:p.grd>0?1:0,nrk:p.nrk})),
+  pl:G.pl.map(p=>({i:p.i,team:p.team,dead:p.dead?1:0,rev:p.rev||0,x:p.x,y:p.y,hp:p.hp,max:p.max,am:p.am,rt:p.rt,face:+p.face.toFixed(2),c:p.c,w:p.w,sk:p.sk||0,ws:p.ws||0,km:p.km,spin:p.spin,th:+p.th.toFixed(2),flame:p.flame,swapCd:p.swapCd,hitCd:p.hitCd,stun:p.stun||0,frz:p.frz>0?p.frz:0,psn:p.psn>0?p.psn:0,jh:p.jh||0,drN:p.drN||0,jv:p.jv||1,jb:p.jb>0?1:0,pch:p.pch>0?p.pch:0,chg:p.chg>0?+p.chg.toFixed(2):0,hkx:p.hkx!=null&&p.dash>0?p.hkx:null,hky:p.hky,grd:p.grd>0?1:0,nrk:p.nrk})),
   pr:G.pr.map(q=>[q.k,q.x,q.y,+Math.atan2(q.vy,q.vx).toFixed(2),q.rk||0,q.sp||0,q.r||0,q.ws||0,q.o]),zn:G.zn,fx:G.fx.filter(f=>f.t<.3).map(f=>({k:f.k,x:f.x,y:f.y,t:f.t,life:f.life,a:f.a,r:f.r,w:f.w,txt:f.txt,o:f.o,ti:f.ti,env:f.env,ek:f.ek,big:f.big,s:f.s,id:f.id,k2:f.k2}))})}
 function applySnap(sn){if(sn.map!==G.map){G.map=sn.map;setMap(sn.map)}if(sn.lava)TH.lava=sn.lava;G.n=sn.n;G.tm=!!sn.tm;G.env=sn.env||{t:0};G.ph=sn.ph;G.cd=sn.cd;G.sc=sn.sc;G.rd=sn.rd;G.win=sn.win;
   while(G.pl.length<sn.pl.length)G.pl.push({});sn.pl.forEach((q,i)=>{const P=G.pl[i],fresh=P.x===undefined,{x,y,...rest}=q;Object.assign(P,rest,{burst:[],dead:!!q.dead});P.tx=x;P.ty=y;if(!P.buf||sn.ph==='count')P.buf=[];const lb=P.buf[P.buf.length-1];if(!lb||sn.ts>lb.t){P.buf.push({t:sn.ts,x,y});if(P.buf.length>12)P.buf.shift()}if(fresh||sn.ph==='count'){P.x=x;P.y=y;P.buf=[{t:sn.ts,x,y}]}});
