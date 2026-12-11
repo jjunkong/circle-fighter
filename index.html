@@ -586,7 +586,7 @@ gs.addEventListener('pointermove',e=>{for(const k of[LS,RS])if(k.id===e.pointerI
 function up(e){for(const k of[LS,RS])if(k.id===e.pointerId){
   if(k===RS&&RS.fired){RS.fired=0}
   else if(k===RS&&G&&G.pl[me]&&!G.pl[me].dead){const p=G.pl[me],o=nearestEnemy(me,true),l=Math.hypot(k.vx,k.vy);
-    if(l>.28)doFire(worldAng(k.vx,k.vy),l*rangeOf(p));else if(o)doFire(Math.atan2(o.y-p.y,o.x-p.x),Math.hypot(o.x-p.x,o.y-p.y));else doFire(p.face,rangeOf(p)*.7)}
+    if(l>(isFlameMe()?.1:.28))doFire(worldAng(k.vx,k.vy),l*rangeOf(p));else if(o)doFire(Math.atan2(o.y-p.y,o.x-p.x),Math.hypot(o.x-p.x,o.y-p.y));else doFire(p.face,rangeOf(p)*.7)}
   k.id=null;k.vx=k.vy=0;k.bx=k.hx;k.by=k.hy}}
 gs.addEventListener('pointerup',up);gs.addEventListener('pointercancel',up);cv.addEventListener('lostpointercapture',up);
 function resetSticks(){for(const k of[LS,RS]){k.id=null;k.vx=k.vy=0;k.bx=k.hx;k.by=k.hy}for(const q in keys)keys[q]=0}
@@ -902,7 +902,7 @@ function startMusic(){musT=AC.currentTime+.1;setInterval(()=>{if(!AC||!mus||AC.s
 /* ---------- loop ---------- */
 let last=performance.now();
 function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;
-  if(scr==='game'&&G){flameHold();
+  if(scr==='game'&&G){
     if(mode!=='guest'){const[mx,my]=localMove();const p=G.pl[me];p.inp.mx=mx;p.inp.my=my;p.inp.aim=curAim();if(mode==='ai')ai(G.pl[1],dt);step(dt);
       if(mode==='host'){pres.stage='game';pres.snap=snap();flushPres()}
       if(G.over&&!G.shown){G.shown=true;setTimeout(showRes,300)}}
