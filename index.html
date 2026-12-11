@@ -138,6 +138,7 @@ h1,h2,h3{font-family:'Black Han Sans',sans-serif;font-weight:400;margin:0}
 .sit.lock .pr{color:#ff8a96}
 .stabs{display:flex;gap:8px;margin:4px 0 12px}.stabs button{border:0;border-radius:10px;padding:8px 18px;background:#1f2646;color:#aab3d6;font:900 15px 'Noto Sans KR',sans-serif}.stabs button.on{background:#3d6bff;color:#fff}
 .sit .wn{font-size:11px;color:#8f9bc8}
+.ucode{display:flex;gap:6px;align-items:center;margin:0 0 12px}.ucode input{width:110px;padding:8px 10px;border-radius:10px;border:2px solid #2a3160;background:#161b36;color:#fff;font:700 15px 'Noto Sans KR',sans-serif;letter-spacing:2px;text-align:center}.ucode button{border:0;border-radius:10px;padding:9px 14px;background:#2b2f5a;color:#ffd84d;font:900 14px 'Noto Sans KR',sans-serif}#ucmsg{font-size:13px;color:#8f9bc8}
 #bconf{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:60}#bconf[hidden]{display:none}
 .bbox{background:#161b36;border:2px solid #3d6bff;border-radius:16px;padding:20px 18px;width:min(80vw,300px);text-align:center;color:#fff;font:700 16px 'Noto Sans KR',sans-serif}
 .bbtn{display:flex;gap:10px;margin-top:16px}.bbtn button{flex:1;border:0;border-radius:10px;padding:12px 0;font:900 16px 'Noto Sans KR',sans-serif}#byes{background:#3be37a;color:#0b0e1d}#bno{background:#2b2f5a;color:#fff}
@@ -173,6 +174,7 @@ h1,h2,h3{font-family:'Black Han Sans',sans-serif;font-weight:400;margin:0}
   <div class="top" style="width:min(100vw,560px)"><button class="back" id="shopx">←</button><h2>상점</h2><span class="coin">🪙 <span id="coinv2">0</span></span></div>
   <p class="note">겉모습만 바뀌고 능력치는 그대로예요. 꾸미기와 무기 스킨은 하나만 장착돼요. 승리 100 · 패배 20 코인</p>
   <div class="stabs"><button id="tab0" class="on">꾸미기</button><button id="tab1">무기 스킨</button></div>
+  <div class="ucode"><input id="ucin" inputmode="numeric" maxlength="6" placeholder="코드 6자리"><button id="ucgo">입력</button><span id="ucmsg"></span></div>
   <div class="sgrid" id="sgrid"></div>
   <div id="bconf" hidden><div class="bbox"><div id="bmsg"></div><div class="bbtn"><button id="byes">예</button><button id="bno">아니요</button></div></div></div>
 </div>
@@ -324,7 +326,7 @@ const wsId=p=>{const x=WS[(p&&p.ws)||0];return x?x.id:''},accOf=p=>{const x=WS[(
 function wsFor(w){const i=SH.ws[WP[w].id]||0;return WS[i]&&SH.own.includes(WS[i].id)?i:0}
 function aiWs(w){const c=[];WS.forEach((x,i)=>{if(x&&x.w===WP[w].id)c.push(i)});return c.length&&Math.random()<.35?c[Math.floor(Math.random()*c.length)]:0}
 const bodyCol=p=>{const a=accOf(p);return a==='snowman'?'#f4f8ff':a==='robot'?'#b8c2d1':CH[p.c].c};
-let shopTab=0,pendBuy='';
+const UCH=41595;let shopTab=0,pendBuy='';
 function prevChar(c,p){const oc=ctx,of=flip;ctx=c;flip=false;try{if(accOf(p))drawAccBack(ctx,accOf(p),0,0,p.face,false);ctx.fillStyle=bodyCol(p);ctx.beginPath();ctx.arc(0,0,R,0,TAU);ctx.fill();ctx.lineWidth=4;ctx.strokeStyle='#0b0e1d';ctx.stroke();
   const ac=accOf(p);if(ac)drawAcc(ctx,ac,0,0,p.face,false);else drawSkin(ctx,p.sk||0,0,0,false,bodyCol(p));eyes(p);if(p.w!=null)glyph(p)}finally{ctx=oc;flip=of}}
 function drawAcc(c,ac,x,y,f,fl){const t=performance.now()/1000,lf=fl?f+PI:f,ecx=Math.cos(lf)*R*.32,ecy=Math.sin(lf)*R*.32;c.save();c.translate(x,y);if(fl)c.rotate(PI);c.lineJoin='round';
@@ -387,6 +389,7 @@ function renderShop(){const g=$('#sgrid');g.innerHTML='';$('#tab0').classList.to
   else WS.forEach((k,i)=>{if(!k)return;const wi=WP.findIndex(w=>w.id===k.w),own=SH.own.includes(k.id),on=SH.ws[k.w]===i&&own;
     mk(on,!own&&SH.coin<k.p,c=>{c.translate(30,44);c.scale(.95,.95);prevChar(c,{x:0,y:0,c:sel.c,sk:0,face:.35,ws:i,w:wi,am:3,km:0,spin:0,nrk:12,i:-1})},k.n,WP[wi].n,on?'장착 중':own?'장착하기':'🪙 '+k.p,
     ()=>{if(own){SH.ws[k.w]=on?0:i;if(SH.ws[k.w])SH.sk='none';after()}else buy(k.id,k.n,k.p,()=>{SH.ws[k.w]=i;SH.sk='none'})})})}
+$('#ucgo').onclick=()=>{const v=($('#ucin').value||'').trim();const h=[...v].reduce((a,ch)=>(a*31+ch.charCodeAt(0))%1000003,7);if(v.length===6&&h===UCH){for(const k of SK)if(!SH.own.includes(k.id))SH.own.push(k.id);for(const k of WS)if(k&&!SH.own.includes(k.id))SH.own.push(k.id);saveSH();$('#ucmsg').textContent='모든 스킨 해제!';$('#ucmsg').style.color='#3be37a';renderShop()}else{$('#ucmsg').textContent='코드가 틀렸어요';$('#ucmsg').style.color='#ff8a96'}$('#ucin').value=''};
 $('#tab0').onclick=()=>{shopTab=0;pendBuy='';renderShop()};$('#tab1').onclick=()=>{shopTab=1;pendBuy='';renderShop()};
 $('#shopb').onclick=()=>{saveSH();renderShop();$('#shop').hidden=false};$('#shopx').onclick=()=>{$('#shop').hidden=true};
 function enterSel(){saveSH();show('sel');$('#go').disabled=false;$('#go').classList.remove('red');$('#go').textContent=mode==='ai'?'대결 시작':'준비 완료';$('#selst').textContent=mode==='ai'?'':'다른 플레이어가 고르는 중…';renderSel()}
