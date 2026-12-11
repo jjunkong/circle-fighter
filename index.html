@@ -471,7 +471,7 @@ function fire(p,a,dd){const w=WP[p.w];if(p.dead||p.am<1||p.atkCd>0||p.dash>0||p.
   case'shuri':for(const da of[-.21,0,.21])proj(p,'shuri',a+da,620,300,380,9);break;
   case'boom':proj(p,'boom',a,520,340,490,7).bm=1;break;
   case'bow':p.burst=[0,.08,.16].map(t=>({t,a,k:'arrow'}));break;
-  case'xbow':{const ch=Math.min(2.5,p.chg||0),k=ch/2.5;p.chg=0;proj(p,'bolt',a,700+500*k,560,Math.round(350+650*k),9);if(k>=1)fx('blk',p.x,p.y,{a})}break;
+  case'xbow':{const ch=Math.min(2.5,p.chg||0),k=ch/2.5;p.chg=0;proj(p,'bolt',a,(700+500*k)*(wsId(p)==='ray'?2:1),560,Math.round(350+650*k),9);if(k>=1)fx('blk',p.x,p.y,{a})}break;
   case'cannon':proj(p,'ball',a,420,460,1100,13).ex=60;break;
   case'flail':p.spin=1.1;p.th=a;p.ftkA=[];p.dash=.15;p.dk='flail';p.dvx=c*350;p.dvy=s*350;break;
   case'katana':arc(p,a,85,PI*7/9,d=>d>60?680:430);break;
