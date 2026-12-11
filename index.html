@@ -809,7 +809,7 @@ function drawCracks(){for(const f of G.fx){if(f.k!=='crack')continue;const al=Ma
   for(let i=0;i<9;i++){const a0=sd+i*TAU/9;let an=a0,x=f.x,y=f.y;const len=f.r*(.55+.45*Math.abs(Math.sin(sd*2+i)));ctx.lineWidth=3.2;ctx.beginPath();ctx.moveTo(x,y);for(let j=1;j<=4;j++){an+=Math.sin(sd*5+i*3+j)*.35;const d=len*j/4;x=f.x+Math.cos(an)*d;y=f.y+Math.sin(an)*d;ctx.lineTo(x,y)}ctx.stroke();
     const bd=len*.5,ba=a0+(Math.sin(i+sd)>0?.55:-.55);ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(f.x+Math.cos(a0)*bd,f.y+Math.sin(a0)*bd);ctx.lineTo(f.x+Math.cos(ba)*bd*1.45,f.y+Math.sin(ba)*bd*1.45);ctx.stroke()}
   ctx.restore()}}
-function drawAim(){const p=G.pl[me];if(!p||p.dead||RS.id===null||G.ph!=='fight')return;const l=Math.hypot(RS.vx,RS.vy);if(l<.28)return;
+function drawAim(){const p=G.pl[me];if(!p||p.dead||p.flame>0||RS.id===null||G.ph!=='fight')return;const l=Math.hypot(RS.vx,RS.vy);if(l<.28)return;
   const a=worldAng(RS.vx,RS.vy),id=WP[p.w].id,rg=rangeOf(p);ctx.save();ctx.fillStyle='rgba(255,255,255,.22)';ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=2;
   const LB={bomb:[70,320,45],potion:[70,320,45],hammer:[50,240,84],mine:[60,260,16]}[id];
   if(LB){const d=Math.max(LB[0],Math.min(LB[1],l*LB[1])),tx=p.x+Math.cos(a)*d,ty=p.y+Math.sin(a)*d,uw=flip?1:-1;ctx.beginPath();ctx.arc(tx,ty,LB[2],0,TAU);ctx.fill();ctx.stroke();ctx.setLineDash([8,7]);ctx.beginPath();for(let k=0;k<=24;k++){const t=k/24;const x=p.x+(tx-p.x)*t,y=p.y+(ty-p.y)*t+uw*Math.sin(PI*t)*70;k?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.lineWidth=6;ctx.strokeStyle='rgba(0,0,0,.35)';ctx.stroke();ctx.lineWidth=3;ctx.strokeStyle='#fff';ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='rgba(255,64,88,.6)';ctx.beginPath();ctx.arc(tx,ty,5,0,TAU);ctx.fill()}
