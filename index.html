@@ -214,7 +214,7 @@ const WP=[
 {id:'xbow',n:'석궁',d:'조준을 누르고 있으면 차징 · 오래 모을수록 강하고 빠름 (350 → 최대 1000, 2.5초)',am:3,rl:2.0,rg:560},
 {id:'cannon',n:'대포',d:'느린 포탄 · 폭발 · 장전 김 · 두 방은 버팀',am:1,rl:3.2,rg:460},
 {id:'flail',n:'철퇴',d:'짧게 돌진하며 회전 · 원 안 전체 피해 · 도는 쇠공에 닿은 투사체는 막음',am:3,rl:1.6,rg:120},
-{id:'katana',n:'방망이',d:'140° 휘두르기 · 끝에 맞으면 강함',am:3,rl:1.2,rg:110},
+{id:'katana',n:'방망이',d:'140° 휘두르기 · 끝에 맞으면 강함',am:3,rl:1.2,rg:100},
 {id:'axe',n:'도끼',d:'도끼 2개로 양쪽에서 공격 · 가운데에 맞으면 두 날 모두 적중',am:3,rl:1.5,rg:80},
 {id:'dagger',n:'단검',d:'짧게 돌진하며 잽',am:3,rl:1.3,rg:160},
 {id:'flame',n:'화염방사기',d:'부채꼴 불길 · 지속 피해 · 쏘는 중에도 방향 전환',am:1,rl:2.0,rg:240},
@@ -468,7 +468,7 @@ function fire(p,a,dd){const w=WP[p.w];if(p.dead||p.am<1||p.atkCd>0||p.dash>0||p.
   case'xbow':{const ch=Math.min(2.5,p.chg||0),k=ch/2.5;p.chg=0;proj(p,'bolt',a,700+500*k,560,Math.round(350+650*k),9);if(k>=1)fx('blk',p.x,p.y,{a})}break;
   case'cannon':proj(p,'ball',a,420,460,1100,13).ex=60;break;
   case'flail':p.spin=1.1;p.th=a;p.ftkA=[];p.dash=.15;p.dk='flail';p.dvx=c*350;p.dvy=s*350;break;
-  case'katana':arc(p,a,110,PI*7/9,d=>d>80?680:430);break;
+  case'katana':arc(p,a,100,PI*7/9,d=>d>72?680:430);break;
   case'axe':{fx('swing',p.x,p.y,{a:a-.5,r:78,w:PI/2,o:p.i});fx('swing',p.x,p.y,{a:a+.5,r:78,w:PI/2,o:p.i});const ha=.5+PI/4,ia=PI/4-.5;for(const e of enemiesOf(p.i)){const dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy);if(d>78+R||!los(p,e))continue;const tol=Math.asin(Math.min(1,R/Math.max(d,1))),ad=adiff(Math.atan2(dy,dx),a);const n=(ad>=-ha-tol&&ad<=ia?1:0)+(ad>=-ia&&ad<=ha+tol?1:0);if(n)hurt(p.i,e.i,510*n,p.x,p.y)}}break;
   case'dagger':p.dash=.15;p.dk='dagger';p.dHit=[];p.dvx=c*870;p.dvy=s*870;fx('swing',p.x,p.y,{a,r:48,w:PI*.6});break;
   case'flame':p.flame=1.1;p.fl=0;p.aimT=0;break;
