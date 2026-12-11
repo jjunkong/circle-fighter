@@ -614,7 +614,7 @@ function worldAng(vx,vy){return flip?Math.atan2(-vy,-vx):Math.atan2(vy,vx)}
 function doFire(a,d){if(mode==='guest'){gi.fa=+a.toFixed(3);gi.fd=Math.round(d);gi.fs++}else G.pl[me].inp.fire={a,d}}
 function doSwap(){if(mode==='guest')gi.ss++;else G.pl[me].inp.swap=1}
 const gs=$('#game');
-gs.addEventListener('pointerdown',e=>{if(e.target!==cv)return;e.preventDefault();const k=e.clientX<sw/2?LS:RS;k.id=e.pointerId;if(k===RS){RS.fired=0;RS.px=e.clientX;RS.py=e.clientY;if(isLaserMe()&&G.pl[me]&&!G.pl[me].dead){RS.fired=1;doFire(fingerAng(),900)}}k.bx=e.clientX;k.by=e.clientY;k.vx=k.vy=0;try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+gs.addEventListener('pointerdown',e=>{if(e.target!==cv)return;e.preventDefault();const k=(LS.id===null&&Math.hypot(e.clientX-LS.hx,e.clientY-LS.hy)<=BR*2.3)?LS:(RS.id===null?RS:null);if(!k)return;k.id=e.pointerId;if(k===RS){RS.fired=0;RS.px=e.clientX;RS.py=e.clientY;if(isLaserMe()&&G.pl[me]&&!G.pl[me].dead){RS.fired=1;doFire(fingerAng(),900)}}k.bx=e.clientX;k.by=e.clientY;k.vx=k.vy=0;try{cv.setPointerCapture(e.pointerId)}catch(_){}});
 gs.addEventListener('pointermove',e=>{if(RS.id===e.pointerId){RS.px=e.clientX;RS.py=e.clientY}for(const k of[LS,RS])if(k.id===e.pointerId){let dx=e.clientX-k.bx,dy=e.clientY-k.by;const l=Math.hypot(dx,dy);if(l>BR){dx*=BR/l;dy*=BR/l}k.vx=dx/BR;k.vy=dy/BR}});
 function up(e){for(const k of[LS,RS])if(k.id===e.pointerId){
   if(k===RS&&RS.fired){RS.fired=0}
